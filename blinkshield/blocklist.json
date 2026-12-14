@@ -1,0 +1,11 @@
+{
+  "about": "Addresses that BlinkShield's own checks caught taking funds. The list starts with the receiver used by the drainer test scenarios; real drainers are added only with the check that caught them.",
+  "addresses": [
+    {
+      "address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+      "label": "drainer receiver (BlinkShield test scenarios)",
+      "source": "blinkshield/demos.py",
+      "added": "2026-12-14"
+    }
+  ]
+}

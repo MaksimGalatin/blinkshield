@@ -32,11 +32,19 @@ def _cors_headers() -> dict[str, str]:
     }
 
 
+from .extras import RateLimiter
+
+LIMITER = RateLimiter(per_minute=int(os.environ.get("BLINKSHIELD_RATE_PER_MIN", "20")))
+_LIMITED = {("POST", "/api/inspect"), ("POST", "/api/inspect-batch"), ("POST", "/api/sign-message"), ("GET", "/api/wallet")}
+BATCH_MAX = 5
+
+
 def _route_request(
     method: str,
     raw_path: str,
     body_bytes: bytes,
     host_header: str = "",
+    client: str = "",
 ) -> tuple[int, str, bytes]:
     """Чистая маршрутизация запросов — легко тестируется в pytest без подъёма сокета."""
     parsed = urlparse(raw_path)
@@ -48,6 +56,17 @@ def _route_request(
 
     if method == "OPTIONS":
         return 204, "application/json", b""
+
+    if client and (method, path) in _LIMITED:   # не больше 20 тяжёлых проверок в минуту с одного адреса
+        cost = 1
+        if path == "/api/inspect-batch":
+            try:
+                cost = max(1, min(BATCH_MAX, len(json.loads(body_bytes or b"{}").get("urls") or [])))
+            except (ValueError, AttributeError):
+                cost = 1
+        if not LIMITER.allow(client, cost):
+            return 429, "application/json; charset=utf-8", json.dumps(
+                {"error": "Too many checks from your address: wait a minute and try again.", "limit_per_minute": LIMITER.per_minute}).encode("utf-8")
 
     # Статический фронтенд и actions.json при локальном запуске
     if method == "GET" and path in ("/", "/index.html"):
@@ -179,6 +198,32 @@ def _route_request(
         except Exception as exc:
             return 400, "application/json; charset=utf-8", json.dumps({"error": str(exc)}).encode("utf-8")
 
+    if method == "POST" and path == "/api/inspect-batch":
+        urls = [str(u).strip() for u in (payload.get("urls") or []) if str(u).strip()][:BATCH_MAX]
+        if not urls:
+            return 400, "application/json; charset=utf-8", json.dumps({"error": f"Provide 'urls': up to {BATCH_MAX} links."}).encode("utf-8")
+        rows = []
+        self_host = host_header.split(":", 1)[0] if host_header else None
+        for u in urls:
+            try:
+                r = inspect_blink_url(u, wallet_address=DEFAULT_DEMO_USER, simulate=True, allow_network=True, self_host=self_host)
+                top = next((x for x in r.get("reasons") or [] if x.get("severity") == "critical"), None) or ((r.get("reasons") or [{}])[0])
+                rows.append({"url": u, "verdict": r["verdict"], "traffic_light": r["traffic_light"], "risk_score": r.get("risk_score"),
+                             "top_reason": top.get("message", ""), "sha256": (r.get("receipt") or {}).get("sha256")})
+            except UnsafeLinkError as exc:
+                rows.append({"url": u, "verdict": "BLOCK", "traffic_light": "RED", "risk_score": 100, "top_reason": f"Unsafe link: {exc}"})
+            except Exception as exc:
+                rows.append({"url": u, "verdict": "ERROR", "traffic_light": "GREY", "risk_score": None, "top_reason": str(exc)[:200]})
+        return 200, "application/json; charset=utf-8", json.dumps({"results": rows}, ensure_ascii=False).encode("utf-8")
+
+    if method == "POST" and path == "/api/sign-message":
+        from .extras import inspect_sign_message
+        from .proof import sign_report
+        rep = inspect_sign_message(payload.get("message") if payload.get("message") is not None else payload.get("data"),
+                                   expected_host=str(payload.get("site") or ""), wallet_address=str(payload.get("account") or ""))
+        rep["receipt"] = sign_report(rep)
+        return 200, "application/json; charset=utf-8", json.dumps(rep, ensure_ascii=False).encode("utf-8")
+
     if method == "POST" and path == "/api/verify":
         try:
             report_obj = payload.get("report") if isinstance(payload.get("report"), dict) else payload
@@ -223,8 +268,12 @@ class BlinkShieldHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or "0")
         body = self.rfile.read(min(length, 1_048_576)) if length > 0 else b""
         host_hdr = self.headers.get("Host") or ""
-        status, ctype, content = _route_request(method, self.path, body, host_hdr)
+        fwd = (self.headers.get("X-Real-IP") or self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        client = fwd or (self.client_address[0] if self.client_address else "")
+        status, ctype, content = _route_request(method, self.path, body, host_hdr, client)
         self.send_response(status)
+        if status == 429:
+            self.send_header("Retry-After", "60")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(content)))
         for k, v in _cors_headers().items():

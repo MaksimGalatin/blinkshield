@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 14 Dec 2026
+- signMessage / sign-in inspection (domain mismatch, seed-phrase requests, hidden transactions, replay).
+- Blink swap rate compared with Jupiter's quote; known drainer address list.
+- Several links in one table; 20 checks per minute per client; Telegram bot.
+- Mobile: verdict banner stacks on narrow screens; all banner labels in four languages.
+
 ## 1.1.0 — 14 Dec 2026
 - Look-alike Blink domains blocked before any network request; well-known project domains noted.
 - Dangerous Token-2022 extensions in the transaction (permanent delegate, transfer hook).

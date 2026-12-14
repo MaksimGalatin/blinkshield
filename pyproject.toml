@@ -25,6 +25,9 @@ blinkshield = "blinkshield.cli:main"
 [tool.setuptools.packages.find]
 include = ["blinkshield*"]
 
+[tool.setuptools.package-data]
+blinkshield = ["blocklist.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

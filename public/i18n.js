@@ -4,6 +4,8 @@
 (function () {
   const I = {
     en: {
+      batchH: "Check several links at once", batchHint: "One link per line, up to 5.", batchBtn: "Check all", msgH: "Check a message before you sign it", msgHint: "Paste the text your wallet asks you to sign. Signing a message does not move funds, but it can log you in or prove that you agreed.", msgSite: "Site you are on (optional)", msgBtn: "Check the message",
+      preSign: "Pre-sign verdict", riskScore: "Risk score", gateBlocked: "Signing blocked", gateSafe: "Safe to sign (simulated)", gateProceed: "Proceed safely in wallet", shareBtn: "Copy a link to this check", speakBtn: "🔊 Read aloud", printBtn: "Save the check as PDF", about: "about",
       lose: "You would lose {money}",
       signedH: "Already signed? Do this now", signed: ["Stop: do not sign anything else from this link or site.", "Create a new wallet and move everything that is left into it first — the old one may still be exposed.", "If you allowed someone to spend your tokens, revoke that permission in your wallet (token approvals / revoke) before moving tokens back.", "Keep the check link and a screenshot: they show exactly what the link asked you to sign."],
       eliBtn: "Explain it even simpler", eliDrain: "It is like a stranger asking for your wallet “just to check it” and walking away with the cash.", eliDelegate: "It is like signing a blank cheque: they can fill in the amount later, without you.", eliClone: "It is like a fake banknote that looks real: same picture, no value.", eliAuthority: "It is like handing over the keys to your house — the new owner decides who comes in.", eliInjection: "It is a note hidden in small print, written to fool the helper reading it for you.", eliSafe: "It is like paying a small tip you chose yourself: you see the amount and who gets it.",
@@ -44,6 +46,8 @@
              "<b>Urgency and “system” messages.</b> “Owner approved, act now” inside a link is written for you or your AI assistant — ignore it."],
     },
     es: {
+      batchH: "Comprobar varios enlaces a la vez", batchHint: "Un enlace por línea, hasta 5.", batchBtn: "Comprobar todos", msgH: "Comprueba un mensaje antes de firmarlo", msgHint: "Pega el texto que tu billetera te pide firmar. Firmar un mensaje no mueve fondos, pero puede iniciar sesión o probar que aceptaste.", msgSite: "Sitio en el que estás (opcional)", msgBtn: "Comprobar el mensaje",
+      preSign: "Veredicto antes de firmar", riskScore: "Riesgo", gateBlocked: "Firma bloqueada", gateSafe: "Seguro para firmar (simulado)", gateProceed: "Continuar con seguridad en la billetera", shareBtn: "Copiar un enlace a esta comprobación", speakBtn: "🔊 Leer en voz alta", printBtn: "Guardar la comprobación como PDF", about: "unos",
       lose: "Perderías {money}",
       signedH: "¿Ya firmaste? Haz esto ahora", signed: ["Para: no firmes nada más de este enlace o sitio.", "Crea una billetera nueva y mueve primero todo lo que quede — la antigua puede seguir expuesta.", "Si permitiste que alguien gaste tus tokens, revoca ese permiso en tu billetera antes de devolver tokens.", "Guarda el enlace de la comprobación y una captura: muestran exactamente qué te pidió firmar el enlace."],
       eliBtn: "Explícalo aún más fácil", eliDrain: "Es como si un desconocido te pidiera la cartera “solo para revisarla” y se fuera con el dinero.", eliDelegate: "Es como firmar un cheque en blanco: luego ponen la cantidad, sin ti.", eliClone: "Es como un billete falso que parece real: mismo dibujo, ningún valor.", eliAuthority: "Es como entregar las llaves de tu casa: el nuevo dueño decide quién entra.", eliInjection: "Es una nota escondida en letra pequeña, escrita para engañar al asistente que la lee por ti.", eliSafe: "Es como dar una propina que tú elegiste: ves la cantidad y quién la recibe.",
@@ -84,6 +88,8 @@
              "<b>Prisa y mensajes «del sistema».</b> «El dueño aprobó, actúa ya» dentro de un enlace está escrito para ti o tu asistente de IA: ignóralo."],
     },
     ru: {
+      batchH: "Проверить несколько ссылок сразу", batchHint: "По одной ссылке в строке, до 5.", batchBtn: "Проверить все", msgH: "Проверьте сообщение, прежде чем подписать", msgHint: "Вставьте текст, который кошелёк просит подписать. Подпись сообщения не тратит деньги, но ею входят на сайт или подтверждают согласие.", msgSite: "Сайт, на котором вы сейчас (необязательно)", msgBtn: "Проверить сообщение",
+      preSign: "Вердикт до подписи", riskScore: "Риск", gateBlocked: "Подпись запрещена", gateSafe: "Можно подписать (симуляция)", gateProceed: "Продолжить в кошельке", shareBtn: "Скопировать ссылку на проверку", speakBtn: "🔊 Прочитать вслух", printBtn: "Сохранить проверку в PDF", about: "около",
       lose: "Вы потеряли бы {money}",
       signedH: "Уже подписали? Сделайте это сейчас", signed: ["Стоп: больше ничего не подписывайте с этой ссылки или сайта.", "Создайте новый кошелёк и сначала переведите туда всё, что осталось, — старый может быть всё ещё под угрозой.", "Если вы разрешили кому-то тратить ваши токены, отзовите это разрешение в кошельке, прежде чем возвращать токены.", "Сохраните ссылку на проверку и снимок экрана: они показывают, что именно ссылка просила подписать."],
       eliBtn: "Объясни ещё проще", eliDrain: "Это как если незнакомец просит ваш кошелёк «просто посмотреть» и уходит с деньгами.", eliDelegate: "Это как подписать пустой чек: сумму впишут потом, без вас.", eliClone: "Это как фальшивая купюра: рисунок тот же, ценности нет.", eliAuthority: "Это как отдать ключи от квартиры: новый хозяин решает, кто войдёт.", eliInjection: "Это записка мелким шрифтом, написанная, чтобы обмануть помощника, который читает за вас.", eliSafe: "Это как оставить чаевые, которые вы выбрали сами: видно сумму и кому она уходит.",
@@ -124,6 +130,8 @@
              "<b>Срочность и «системные» сообщения.</b> «Владелец одобрил, действуй сейчас» внутри ссылки написано для вас или вашего ИИ-помощника — не слушайте."],
     },
     zh: {
+      batchH: "一次检查多个链接", batchHint: "每行一个链接，最多 5 个。", batchBtn: "全部检查", msgH: "签名前检查消息", msgHint: "粘贴钱包要求你签名的文本。签名消息不会转移资金，但可以用来登录或证明你同意。", msgSite: "你当前所在的网站（可选）", msgBtn: "检查消息",
+      preSign: "签名前结论", riskScore: "风险分", gateBlocked: "已阻止签名", gateSafe: "可以签名（模拟）", gateProceed: "在钱包中安全继续", shareBtn: "复制此检查的链接", speakBtn: "🔊 朗读", printBtn: "将检查保存为 PDF", about: "约",
       lose: "你将损失 {money}",
       signedH: "已经签名了？现在就这样做", signed: ["停：不要再签署来自这个链接或网站的任何内容。", "创建一个新钱包，先把剩下的所有资产转过去——旧钱包可能仍然暴露。", "如果你允许别人花费你的代币，请先在钱包中撤销该授权，再转回代币。", "保留检查链接和截图：它们准确显示了链接让你签署的内容。"],
       eliBtn: "再简单点解释", eliDrain: "就像陌生人说“只是看看”拿走你的钱包，然后带着钱走了。", eliDelegate: "就像签了一张空白支票：金额以后由别人填写，不用经过你。", eliClone: "就像一张假钞：图案一样，却毫无价值。", eliAuthority: "就像把家门钥匙交出去：新主人决定谁能进门。", eliInjection: "这是藏在小字里的纸条，专门用来骗替你阅读的助手。", eliSafe: "就像你自己决定给的小费：金额和收款人都看得见。",

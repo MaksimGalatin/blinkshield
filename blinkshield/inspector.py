@@ -125,6 +125,43 @@ def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]],
             report["risk_score"] = max(int(report.get("risk_score") or 0), 90)
 
 
+def _known_bad_and_quote(report: dict[str, Any], tx_obj: Any, market_facts: dict[str, dict[str, Any]],
+                         pay_amt: float, recv_mint: Any, recv_amt: Any, allow_network: bool) -> None:
+    """Известный адрес мошенника среди счетов транзакции — BLOCK. Курс Blink против Jupiter за те же SOL."""
+    from .extras import blocklist_hits, jupiter_compare
+    rs = report.setdefault("reasons", [])
+    for hit in blocklist_hits(list(getattr(tx_obj, "account_keys", []) or [])):
+        rs.append({"severity": "critical", "category": "known_bad_address",
+                   "message": f"The transaction sends to {hit['address'][:6]}…, an address BlinkShield already caught: {hit.get('label', 'known drainer')}."})
+        report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+        report["risk_score"] = max(int(report.get("risk_score") or 0), 98)
+    if not allow_network or not recv_mint or recv_amt is None or pay_amt <= 0:
+        return
+    dec = (market_facts.get(recv_mint) or {}).get("decimals")
+    cmp_ = jupiter_compare(pay_amt, str(recv_mint), float(recv_amt), dec) if dec is not None else None
+    if not cmp_:
+        return
+    report["jupiter_quote"] = cmp_
+    d = cmp_["diff_pct"]
+    if d < -50:
+        rs.append({"severity": "critical", "category": "worse_than_jupiter",
+                   "message": f"The Blink gives you {abs(d):.0f}% less than Jupiter for the same SOL."})
+        report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+    elif d < -3:
+        rs.append({"severity": "warning", "category": "worse_than_jupiter",
+                   "message": f"The Blink gives you {abs(d):.1f}% less than Jupiter for the same SOL: you can swap cheaper."})
+        if report["verdict"] == "ALLOW":
+            report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+    elif d > 20:
+        rs.append({"severity": "warning", "category": "too_good_vs_jupiter",
+                   "message": f"The Blink promises {d:.0f}% more than Jupiter can deliver: too good to be true."})
+        if report["verdict"] == "ALLOW":
+            report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+    else:
+        rs.append({"severity": "info", "category": "matches_jupiter",
+                   "message": f"The Blink's rate is within {abs(d):.1f}% of Jupiter's quote."})
+
+
 def _token2022_check(report: dict[str, Any], mints: list[str]) -> None:
     """Опасные расширения Token-2022 у токенов транзакции: постоянный делегат может забрать токены, хук — запретить продажу."""
     import json as _json
@@ -466,6 +503,7 @@ def inspect_action_bundle(
         },
         "data_attribution": DATA_ATTRIBUTION,
     }
+    _known_bad_and_quote(report, tx_obj, market_facts, pay_amt, recv_mint, recv_amt, allow_network)
     _exit_check(report, market_facts, allow_network)
     report["receipt"] = sign_report(report)
     return report
@@ -638,6 +676,14 @@ def inspect_blink_url(
     if status_post >= 400:
         raise ValueError(f"Action POST {post_href} вернул HTTP {status_post}: {post_data.get('message') or post_data}")
 
+    if str(post_data.get("type") or "").lower() == "message":   # Actions 2.4: Blink просит подписать сообщение
+        from .extras import inspect_sign_message
+        rep = inspect_sign_message(post_data.get("data"), expected_host=urlparse(resolved_action_url).hostname or "", wallet_address=acct)
+        rep["source_url"] = resolved_action_url
+        rep["wallet_address"] = acct
+        rep["data_attribution"] = DATA_ATTRIBUTION
+        rep["receipt"] = sign_report(rep)
+        return rep
     tx_b64 = post_data.get("transaction")
     if not tx_b64 or not isinstance(tx_b64, str):
         raise ValueError("Ответ Action POST не содержит base64 поля 'transaction'.")

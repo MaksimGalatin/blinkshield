@@ -116,6 +116,7 @@
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
+    @media (max-width: 480px) { .verdict-banner { flex-direction: column; align-items: stretch; } .vb-left > div:last-child { min-width: 0; flex: 1; } #verdictTitle { font-size: 18px !important; } }
     .lose-box { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: #7f1d1d; color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
     html.bs-big { font-size: 118%; } html.bs-big .plain-box { font-size: 21px; }
     html.bs-light { --bg: #f4f7fb; --panel: #ffffff; --panel-2: #eef2f7; --border: rgba(15, 23, 42, 0.18); --text: #0b1220; --muted: #475569;
@@ -143,12 +144,12 @@
     .plain-steps ol { margin: 6px 0 0 20px; padding: 0; } .plain-steps li { margin: 4px 0; } .plain-steps li.critical, .plain-steps li.high { color: #fca5a5; font-weight: 600; }
     .share-check { margin-top: 10px; cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; }
     .light-dot {
-      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+      min-width: 52px; height: 52px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center;
       font-weight: 800; font-size: 13px; color: #050a14; flex-shrink: 0;
     }
     .GREEN .light-dot { background: var(--green); box-shadow: 0 0 24px rgba(16,185,129,0.55); }
     .YELLOW .light-dot { background: var(--yellow); box-shadow: 0 0 24px rgba(245,158,11,0.55); }
-    .RED .light-dot { background: var(--red); color: #fff; box-shadow: 0 0 24px rgba(239,68,68,0.6); }
+    .RED .light-dot { background: #b91c1c; color: #fff; box-shadow: 0 0 24px rgba(239,68,68,0.6); }
 
     .metrics-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px;
@@ -293,17 +294,17 @@
 
     <section id="resultArea" class="hidden">
       <div id="verdictBanner" class="verdict-banner">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div class="vb-left" style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div id="lightDot" class="light-dot">RED</div>
           <div>
-            <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Pre-Sign Verdict</div>
-            <div id="verdictTitle" style="font-size:22px;font-weight:800;">BLOCKED — Do Not Sign</div>
+            <div id="preSignLbl" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Pre-Sign Verdict</div>
+            <div id="verdictTitle" style="font-size:22px;font-weight:800;overflow-wrap:anywhere;">BLOCKED — Do Not Sign</div>
             <div id="verdictSub" style="font-size:13px;color:var(--text);"></div>
           </div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
           <div style="text-align:right;">
-            <div style="font-size:11px;color:var(--muted);">RISK SCORE</div>
+            <div id="riskLbl" style="font-size:11px;color:var(--muted);text-transform:uppercase;">RISK SCORE</div>
             <div id="riskScoreVal" style="font-size:26px;font-weight:800;">85 / 100</div>
           </div>
           <button id="walletGateBtn" type="button" disabled>Blocked by BlinkShield</button>
@@ -375,9 +376,27 @@
     </section>
 
     <section class="card" style="margin-top:16px">
+      <div class="section-title"><span id="batchH">Check several links at once</span></div>
+      <label for="batchInput" class="small-note" id="batchHint">One link per line, up to 5.</label>
+      <textarea id="batchInput" rows="4" style="width:100%;max-width:100%;margin-top:6px" placeholder="https://dial.to/?action=solana-action:https://…"></textarea>
+      <button id="batchBtn" type="button" class="share-check">Check all</button>
+      <div id="batchOut" aria-live="polite"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <div class="section-title"><span id="msgH">Check a message before you sign it</span></div>
+      <label for="msgInput" class="small-note" id="msgHint">Paste the text your wallet asks you to sign.</label>
+      <textarea id="msgInput" rows="5" style="width:100%;max-width:100%;margin-top:6px"></textarea>
+      <label for="msgSite" class="small-note" id="msgSiteLbl">Site you are on (optional)</label>
+      <input id="msgSite" type="text" style="width:100%;max-width:100%;padding:8px 10px" placeholder="dial.to">
+      <button id="msgBtn" type="button" class="share-check">Check the message</button>
+      <div id="msgOut" aria-live="polite"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
       <div class="section-title"><span>Check a QR code (Solana Pay or Blink)</span></div>
       <label for="qrFile" class="small-note">Take a photo of the QR code or pick a screenshot. It is read in your browser; only the link inside is checked.</label><br>
-      <input id="qrFile" type="file" accept="image/*" capture="environment" aria-label="Photo of a QR code">
+      <input id="qrFile" style="max-width:100%;width:100%" type="file" accept="image/*" capture="environment" aria-label="Photo of a QR code">
       <div id="qrOut" class="small-note" aria-live="polite"></div>
     </section>
     <section class="card" style="margin-top:16px">
@@ -401,7 +420,7 @@
     </section>
 
     <footer>
-      <div class="small-note">BlinkShield v1.1.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
+      <div class="small-note">BlinkShield v1.2.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
       <div>
         <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
         <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
@@ -500,7 +519,7 @@
       const m = rep.summary_metrics || {};
       const cats = new Set((rep.reasons || []).map((r) => r.category));
       const sol = Number(m.sol_outflow || 0), usd = m.sol_outflow_usd;
-      const money = sol > 0 ? `${sol} SOL${usd != null ? " (about $" + Number(usd).toFixed(2) + ")" : ""}` : "";
+      const money = sol > 0 ? `${sol} SOL${usd != null ? " (" + T("about") + " $" + Number(usd).toFixed(2) + ")" : ""}` : "";
       const why = [];
       if (cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow"))
         why.push(money ? T("wDrainMoney", {money}) : T("wDrain"));
@@ -584,7 +603,7 @@
       saveHistory(rep);
       setTimeout(() => document.querySelectorAll("table").forEach((tb) => { tb.tabIndex = 0; }), 0);   // таблицы прокручиваются — до них должна доставать клавиатура
       $("shareCheckBtn").classList.toggle("hidden", !($("blinkUrlInput").value || "").trim());
-      $("shareCheckBtn").textContent = "Copy a link to this check";
+      $("shareCheckBtn").textContent = T("shareBtn");
 
       if (rep.verdict === "ALLOW") {
         $("verdictTitle").textContent = T("tAllow");
@@ -601,11 +620,11 @@
       if (rep.verdict === "BLOCK") {
         gateBtn.disabled = true;
         gateBtn.className = "btn-danger";
-        gateBtn.textContent = "Signing Blocked (RED)";
+        gateBtn.textContent = T("gateBlocked");
       } else {
         gateBtn.disabled = false;
         gateBtn.className = "btn-safe";
-        gateBtn.textContent = connectedPubkey ? "Proceed Safely in Wallet" : "Safe to Sign (Simulated)";
+        gateBtn.textContent = connectedPubkey ? T("gateProceed") : T("gateSafe");
       }
 
       const m = rep.summary_metrics || {};
@@ -795,7 +814,7 @@
       const u = ($("blinkUrlInput").value || "").trim();
       if (!u) return;
       const link = location.origin + location.pathname + "?check=" + encodeURIComponent(u);
-      try { await navigator.clipboard.writeText(link); $("shareCheckBtn").textContent = "Link copied"; }
+      try { await navigator.clipboard.writeText(link); $("shareCheckBtn").textContent = "✓"; }
       catch (e) { prompt("Copy this link:", link); }
     });
     const sharedCheck = new URLSearchParams(location.search).get("check");
@@ -803,6 +822,29 @@
       $("blinkUrlInput").value = sharedCheck;
       runInspection({ url: sharedCheck });
     }
+
+    const TAG = (l) => (l === "RED" ? "critical" : l === "YELLOW" ? "warning" : l === "GREEN" ? "safe" : "info");
+    const WORD = (l) => T(({RED: "DANGER", YELLOW: "CAREFUL", GREEN: "SAFE"})[l] || l);
+    $("batchBtn").addEventListener("click", async () => {
+      const urls = $("batchInput").value.split(/\s+/).map((s) => s.trim()).filter(Boolean).slice(0, 5);
+      if (!urls.length) return;
+      $("batchOut").textContent = "…";
+      try {
+        const r = await fetch("/api/inspect-batch", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({urls})});
+        const d = await r.json(); if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+        $("batchOut").innerHTML = "<table tabindex=\"0\"><thead><tr><th>Link</th><th>Verdict</th><th>Why</th></tr></thead><tbody>" + d.results.map((x) =>
+          `<tr><td style="overflow-wrap:anywhere">${esc(x.url)}</td><td><span class="tag ${TAG(x.traffic_light)}">${esc(WORD(x.traffic_light))}</span></td><td>${esc(x.top_reason)}</td></tr>`).join("") + "</tbody></table>";
+      } catch (e) { $("batchOut").textContent = e.message; }
+    });
+    $("msgBtn").addEventListener("click", async () => {
+      const message = $("msgInput").value; if (!message.trim()) return;
+      $("msgOut").textContent = "…";
+      try {
+        const r = await fetch("/api/sign-message", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message, site: $("msgSite").value.trim(), account: connectedPubkey || ""})});
+        const d = await r.json(); if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+        $("msgOut").innerHTML = `<p><span class="tag ${TAG(d.traffic_light)}">${esc(WORD(d.traffic_light))}</span></p><ul>` + d.reasons.map((x) => `<li>${esc(x.message)}</li>`).join("") + "</ul>";
+      } catch (e) { $("msgOut").textContent = e.message; }
+    });
 
     async function scanWallet(addr) {
       addr = (addr || "").trim(); if (!addr) return;
@@ -821,7 +863,8 @@
       else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
     });
     function applyLang() {
-      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH");
+      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH"); $("preSignLbl").textContent = T("preSign"); $("riskLbl").textContent = T("riskScore"); $("shareCheckBtn").textContent = T("shareBtn"); $("speakBtn").textContent = T("speakBtn"); $("printBtn").textContent = T("printBtn");
+      for (const k of ["batchH", "batchHint", "batchBtn", "msgH", "msgHint", "msgBtn"]) $(k).textContent = T(k); $("msgSiteLbl").textContent = T("msgSite");
       $("tipsList").innerHTML = TL("tips").map((x) => "<li>" + x + "</li>").join("");
       if (currentReport) renderReport(currentReport);
     }
