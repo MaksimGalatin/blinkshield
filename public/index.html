@@ -116,6 +116,7 @@
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
+    .lose-box { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: #7f1d1d; color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
     html.bs-big { font-size: 118%; } html.bs-big .plain-box { font-size: 21px; }
     html.bs-light body { background: #f7f9fc !important; color: #0b1220 !important; }
     html.bs-light .card, html.bs-light .plain-box, html.bs-light section { background: #ffffff !important; color: #0b1220 !important; border-color: #c9d3e0 !important; }
@@ -291,11 +292,13 @@
           <button id="walletGateBtn" type="button" disabled>Blocked by BlinkShield</button>
         </div>
       </div>
+      <div id="loseBox" class="lose-box hidden" aria-live="polite"></div>
       <div id="plainBox" class="plain-box" role="status" aria-live="polite">
         <div class="plain-h" id="plainH">In plain words</div>
         <div id="plainText"></div>
         <div id="plainDo" class="plain-do"></div>
         <div id="plainSteps" class="plain-steps"></div>
+        <div id="signedBox" class="plain-steps hidden"><div class="plain-h" id="signedH" style="margin-top:12px"></div><ol id="signedList"></ol></div>
         <button id="shareCheckBtn" type="button" class="share-check hidden">Copy a link to this check</button>
         <button id="eliBtn" type="button" class="share-check">Explain it even simpler</button>
         <div id="eliText" class="plain-do" style="font-weight:400"></div>
@@ -381,6 +384,7 @@
     </section>
 
     <footer>
+      <div class="small-note">BlinkShield v1.1.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
       <div>
         <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
         <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
@@ -554,6 +558,12 @@
       $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
       plainWords(rep);
       renderSteps(rep);
+      const mm = rep.summary_metrics || {};
+      const lose = rep.verdict === "BLOCK" && Number(mm.sol_outflow_usd || 0) > 0;
+      $("loseBox").classList.toggle("hidden", !lose);
+      if (lose) $("loseBox").textContent = T("lose", {money: "$" + Number(mm.sol_outflow_usd).toFixed(2) + " (" + mm.sol_outflow + " SOL)"});
+      $("signedBox").classList.toggle("hidden", rep.verdict !== "BLOCK");
+      $("signedH").textContent = T("signedH"); $("signedList").innerHTML = TL("signed").map((x) => "<li>" + esc(x) + "</li>").join("");
       saveHistory(rep);
       $("shareCheckBtn").classList.toggle("hidden", !($("blinkUrlInput").value || "").trim());
       $("shareCheckBtn").textContent = "Copy a link to this check";

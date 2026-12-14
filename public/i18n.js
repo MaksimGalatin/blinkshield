@@ -4,6 +4,8 @@
 (function () {
   const I = {
     en: {
+      lose: "You would lose {money}",
+      signedH: "Already signed? Do this now", signed: ["Stop: do not sign anything else from this link or site.", "Create a new wallet and move everything that is left into it first — the old one may still be exposed.", "If you allowed someone to spend your tokens, revoke that permission in your wallet (token approvals / revoke) before moving tokens back.", "Keep the check link and a screenshot: they show exactly what the link asked you to sign."],
       eliBtn: "Explain it even simpler", eliDrain: "It is like a stranger asking for your wallet “just to check it” and walking away with the cash.", eliDelegate: "It is like signing a blank cheque: they can fill in the amount later, without you.", eliClone: "It is like a fake banknote that looks real: same picture, no value.", eliAuthority: "It is like handing over the keys to your house — the new owner decides who comes in.", eliInjection: "It is a note hidden in small print, written to fool the helper reading it for you.", eliSafe: "It is like paying a small tip you chose yourself: you see the amount and who gets it.",
       lang: "Language", plainH: "In plain words", stepsH: "What you would sign, step by step",
       SAFE: "SAFE", CAREFUL: "CAREFUL", DANGER: "DANGER",
@@ -42,6 +44,8 @@
              "<b>Urgency and “system” messages.</b> “Owner approved, act now” inside a link is written for you or your AI assistant — ignore it."],
     },
     es: {
+      lose: "Perderías {money}",
+      signedH: "¿Ya firmaste? Haz esto ahora", signed: ["Para: no firmes nada más de este enlace o sitio.", "Crea una billetera nueva y mueve primero todo lo que quede — la antigua puede seguir expuesta.", "Si permitiste que alguien gaste tus tokens, revoca ese permiso en tu billetera antes de devolver tokens.", "Guarda el enlace de la comprobación y una captura: muestran exactamente qué te pidió firmar el enlace."],
       eliBtn: "Explícalo aún más fácil", eliDrain: "Es como si un desconocido te pidiera la cartera “solo para revisarla” y se fuera con el dinero.", eliDelegate: "Es como firmar un cheque en blanco: luego ponen la cantidad, sin ti.", eliClone: "Es como un billete falso que parece real: mismo dibujo, ningún valor.", eliAuthority: "Es como entregar las llaves de tu casa: el nuevo dueño decide quién entra.", eliInjection: "Es una nota escondida en letra pequeña, escrita para engañar al asistente que la lee por ti.", eliSafe: "Es como dar una propina que tú elegiste: ves la cantidad y quién la recibe.",
       lang: "Idioma", plainH: "En palabras sencillas", stepsH: "Lo que firmarías, paso a paso",
       SAFE: "SEGURO", CAREFUL: "CUIDADO", DANGER: "PELIGRO",
@@ -80,6 +84,8 @@
              "<b>Prisa y mensajes «del sistema».</b> «El dueño aprobó, actúa ya» dentro de un enlace está escrito para ti o tu asistente de IA: ignóralo."],
     },
     ru: {
+      lose: "Вы потеряли бы {money}",
+      signedH: "Уже подписали? Сделайте это сейчас", signed: ["Стоп: больше ничего не подписывайте с этой ссылки или сайта.", "Создайте новый кошелёк и сначала переведите туда всё, что осталось, — старый может быть всё ещё под угрозой.", "Если вы разрешили кому-то тратить ваши токены, отзовите это разрешение в кошельке, прежде чем возвращать токены.", "Сохраните ссылку на проверку и снимок экрана: они показывают, что именно ссылка просила подписать."],
       eliBtn: "Объясни ещё проще", eliDrain: "Это как если незнакомец просит ваш кошелёк «просто посмотреть» и уходит с деньгами.", eliDelegate: "Это как подписать пустой чек: сумму впишут потом, без вас.", eliClone: "Это как фальшивая купюра: рисунок тот же, ценности нет.", eliAuthority: "Это как отдать ключи от квартиры: новый хозяин решает, кто войдёт.", eliInjection: "Это записка мелким шрифтом, написанная, чтобы обмануть помощника, который читает за вас.", eliSafe: "Это как оставить чаевые, которые вы выбрали сами: видно сумму и кому она уходит.",
       lang: "Язык", plainH: "Простыми словами", stepsH: "Что вы подпишете, по шагам",
       SAFE: "БЕЗОПАСНО", CAREFUL: "ОСТОРОЖНО", DANGER: "ОПАСНО",
@@ -118,6 +124,8 @@
              "<b>Срочность и «системные» сообщения.</b> «Владелец одобрил, действуй сейчас» внутри ссылки написано для вас или вашего ИИ-помощника — не слушайте."],
     },
     zh: {
+      lose: "你将损失 {money}",
+      signedH: "已经签名了？现在就这样做", signed: ["停：不要再签署来自这个链接或网站的任何内容。", "创建一个新钱包，先把剩下的所有资产转过去——旧钱包可能仍然暴露。", "如果你允许别人花费你的代币，请先在钱包中撤销该授权，再转回代币。", "保留检查链接和截图：它们准确显示了链接让你签署的内容。"],
       eliBtn: "再简单点解释", eliDrain: "就像陌生人说“只是看看”拿走你的钱包，然后带着钱走了。", eliDelegate: "就像签了一张空白支票：金额以后由别人填写，不用经过你。", eliClone: "就像一张假钞：图案一样，却毫无价值。", eliAuthority: "就像把家门钥匙交出去：新主人决定谁能进门。", eliInjection: "这是藏在小字里的纸条，专门用来骗替你阅读的助手。", eliSafe: "就像你自己决定给的小费：金额和收款人都看得见。",
       lang: "语言", plainH: "通俗解释", stepsH: "你将签署的内容（逐步）",
       SAFE: "安全", CAREFUL: "小心", DANGER: "危险",

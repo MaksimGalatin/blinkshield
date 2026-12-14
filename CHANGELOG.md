@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.1.0 — 14 Dec 2026
+- Look-alike Blink domains blocked before any network request; well-known project domains noted.
+- Dangerous Token-2022 extensions in the transaction (permanent delegate, transfer hook).
+- "You would lose $…" above a blocked verdict; "Already signed? Do this now" steps.
+- Four languages (EN/ES/RU/ZH) for everything a newcomer reads; read aloud; save as PDF; larger text and light theme.
+- Each transaction step in plain words; "Explain it even simpler"; DANGER / CAREFUL / SAFE.
+- Check my wallet (read-only); check a QR code from a photo; share links (`?check=`); browser extension; BlinkShield as a Blink.
+- Can-you-sell-it-back check (Jupiter vs CoinGecko); brand-new token warning.
+- Receipts verified in the reader's browser with keys pinned to `keys/PUBLIC_KEYS.json`.
+- Security: real 256 KB response limit, IPv4-in-IPv6 refused, own demo hosts from a list.
+
+## 1.0.0 — 14 Dec 2026
+- Pre-sign inspection of Solana Blinks and Actions with CoinGecko prices, clone detection, prompt-injection sanitizer, Mainnet simulation and Ed25519 + ML-DSA-87 receipts.
