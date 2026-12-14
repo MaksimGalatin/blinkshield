@@ -90,6 +90,26 @@ def _route_request(
         ]
         return 200, "application/json; charset=utf-8", json.dumps({"scenarios": items}).encode("utf-8")
 
+    # BlinkShield сам как Blink: карточка «проверь ссылку» в ленте X. Ничего не подписывается —
+    # POST возвращает external-link (Solana Actions spec) на страницу проверки этой ссылки.
+    if path.rstrip("/") == "/api/actions/check":
+        site = f"https://{host_header}" if host_header and "localhost" not in host_header and "127.0.0.1" not in host_header else "https://blinkshield.vercel.app"
+        if method == "GET":
+            meta = {"type": "action", "icon": f"{site}/icon-512.png", "title": "Check a Solana link before you sign",
+                    "description": "Paste any Blink, Action or Solana Pay link. BlinkShield decodes what it would make you sign, "
+                                   "checks prices and look-alike tokens on CoinGecko and says it in plain words. Read-only.",
+                    "label": "Check",
+                    "links": {"actions": [{"type": "external-link", "label": "Check this link", "href": "/api/actions/check?url={url}",
+                                           "parameters": [{"name": "url", "label": "Paste a Blink or Action URL", "required": True}]}]}}
+            return 200, "application/json; charset=utf-8", json.dumps(meta).encode("utf-8")
+        if method == "POST":
+            target = (parse_qs(urlparse(raw_path).query).get("url") or [""])[0].strip()
+            if not target.lower().startswith(("https://", "solana-action:")):
+                return 400, "application/json; charset=utf-8", json.dumps({"message": "Paste a link that starts with https:// or solana-action:"}).encode("utf-8")
+            from urllib.parse import quote
+            return 200, "application/json; charset=utf-8", json.dumps({"type": "external-link", "externalLink": f"{site}/?check={quote(target, safe='')}",
+                                                                      "message": "Opening the BlinkShield check"}).encode("utf-8")
+
     # Живые эндпоинты Solana Actions v2 (/api/actions/<slug>)
     if path.startswith("/api/actions/"):
         slug = path.split("/api/actions/", 1)[1].strip("/")
