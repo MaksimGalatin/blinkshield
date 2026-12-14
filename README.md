@@ -58,7 +58,7 @@ Every inspection report's canonical JSON payload (`sha256`) is signed with a **h
 
 ---
 
-**Verify a receipt in your own browser, without our server.** Each receipt carries the exact signed bytes (`signed_bytes_b64`, outside the signed body). Under the receipt panel, *Verify the signature in my browser* checks SHA-256 and Ed25519 with WebCrypto and ML-DSA-87 with the open [@noble/post-quantum](https://github.com/paulmillr/noble-post-quantum) library ([`public/pqverify.js`](public/pqverify.js)); the second button flips one post-quantum byte and shows the rejection. The same script runs on the sites of the two sibling projects.
+**Verify a receipt in your own browser, without our server.** Each receipt carries the exact signed bytes (`signed_bytes_b64`, outside the signed body). Under the receipt panel, *Verify the signature in my browser* checks SHA-256 and Ed25519 with WebCrypto and ML-DSA-87 with the open [@noble/post-quantum](https://github.com/paulmillr/noble-post-quantum) library ([`public/pqverify.js`](public/pqverify.js)); the second button flips one post-quantum byte and shows the rejection. The same script runs on the sites of the two sibling projects. It also checks that the receipt was signed with BlinkShield's own keys, published in [`keys/PUBLIC_KEYS.json`](keys/PUBLIC_KEYS.json): a valid signature from someone else's key pair is shown as rejected. The production signing seed lives only in a Vercel environment variable.
 
 ## Reproducible Results & Quickstart
 

@@ -355,6 +355,7 @@
       canonical: () => currentReport && currentReport.receipt && currentReport.receipt.signed_bytes_b64
         ? Uint8Array.from(atob(currentReport.receipt.signed_bytes_b64), (c) => c.charCodeAt(0)) : null,
       signature: () => currentReport ? currentReport.receipt : null,
+      pinned: "https://raw.githubusercontent.com/MaksimGalatin/blinkshield/main/keys/PUBLIC_KEYS.json", pinnedLabel: "keys/PUBLIC_KEYS.json in the GitHub repository",
       fields: ["verdict", "risk_score", "summary_metrics.sol_outflow"],
       empty: "Inspect a Blink first, then verify its receipt here."}));
   </script>
