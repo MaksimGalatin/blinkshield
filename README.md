@@ -36,6 +36,7 @@ CoinGecko is the market oracle at the core of every Blink valuation and counterf
 - **GeckoTerminal (`GET /api/v2/networks/solana/tokens/{mint}`)** — inspects on-chain `total_reserve_in_usd` liquidity depth and pricing for unlisted long-tail tokens so thin-pool ripoffs are caught before signing.
 - **Canonical CoinGecko Solana Catalog vs. Homoglyph Spoofs** — compares claimed symbols (`USDC`, `SOL`, `USDT`, `JUP`, `BONK`, `WIF`, `RAY`, `PYTH`, `JTO`, `mSOL`, `INF`) and `mint` addresses against CoinGecko's verified contracts to catch lookalikes (`USDС` using Cyrillic `\u0421`) and counterfeit mints.
 - **Swap Fairness Check (`evaluate_offered_rate`)** — prices SOL outflows and promised inflows in USD using CoinGecko rates and raises a critical alert when a Blink offers an unlisted asset for SOL or deviates sharply (`<= -15%`) from CoinGecko market value.
+- **CoinGecko on-chain token card (`GET /api/v2/networks/solana/tokens/{mint}/info`)** — for every token in the transaction: the honeypot flag (a honeypot is DANGER), the developer's holding (over 20 % is CAREFUL), the share of the 10 largest wallets (over 90 % is CAREFUL), holder count and GT Score — explained to the user in plain words in four languages.
 - Every JSON report and UI panel explicitly carries `"data_attribution": "Data by CoinGecko (CoinGecko API & GeckoTerminal)"`.
 
 ---
@@ -69,7 +70,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 63 unit and end-to-end tests
+# 1. Run all 65 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
@@ -88,7 +89,7 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `63 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+- **`pytest -v`:** `65 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
 
 ## Live External Blink Sweep (14 Dec 2026)
 
@@ -114,6 +115,11 @@ Observed `blinkshield benchmark` output:
 ![BlinkShield Live External TipLink Allowed](docs/05_live_tiplink_allowed_green.png)
 
 ---
+
+## How this differs from similar tools
+
+- **Phantom's built-in transaction previews (Blowfish)** protect people inside Phantom and show what a transaction changes. BlinkShield works *before* a Blink reaches any wallet — from a link, a QR photo, a pasted message or a Telegram chat — explains the risk in plain words in four languages with the dollar amount at stake, and leaves a signed receipt anyone can verify. It also covers what previews often do not: a sign-in message for another site, a seed-phrase request, a look-alike domain blocked before any network request, the rate against Jupiter, and CoinGecko's own token card.
+- **[BlinkGuard](https://github.com/Abm32/BlinkGuard)** (Dec 2025) simulates Blink transactions and keeps a list of bad URLs; **[SafeBlink](https://addons.mozilla.org/firefox/addon/safeblink/)** is a browser add-on. BlinkShield adds CoinGecko market truth (listing, price, clones, honeypot), the sell-back test through Jupiter, Token-2022 extension checks, newcomer-first explanations and post-quantum signed receipts, with 65 tests in CI.
 
 ## Limits, stated plainly
 

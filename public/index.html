@@ -420,7 +420,7 @@
     </section>
 
     <footer>
-      <div class="small-note">BlinkShield v1.2.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
+      <div class="small-note">BlinkShield v1.3.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
       <div>
         <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
         <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
@@ -531,6 +531,12 @@
       if (cats.has("coingecko_rate_or_listing_mismatch") || cats.has("unlisted_token_for_sol") || cats.has("thin_unlisted_pool"))
         why.push(T("wMarket"));
       if (cats.has("unverified_program")) why.push(T("wProgram"));
+      // эти причины бывают и при «осторожно», и при «опасно» — показываем в обоих случаях
+      if (cats.has("cannot_sell_back")) why.push(T("wExit"));
+      if (cats.has("brand_new_token")) why.push(T("wNew"));
+      if (cats.has("coingecko_honeypot")) why.push(T("wHoneypot"));
+      if (cats.has("developer_holds_a_lot")) why.push(T("wDev"));
+      if (cats.has("few_holders_own_it")) why.push(T("wTop"));
       if (rep.verdict === "ALLOW") {
         $("plainText").textContent = money ? T("safeMoney", {money}) : T("safeNone");
         $("plainDo").textContent = T("doSafe");
@@ -539,8 +545,6 @@
         $("plainDo").textContent = T("doCaution");
       } else {
         const outflowSaid = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow");
-        if (cats.has("cannot_sell_back")) why.push(T("wExit"));
-        if (cats.has("brand_new_token")) why.push(T("wNew"));
         if (cats.has("lookalike_domain")) why.unshift(T("wLook"));
         if (cats.has("token2022_permanent_delegate")) why.push(T("wDelegateT"));
         if (cats.has("token2022_transfer_hook")) why.push(T("wHook"));

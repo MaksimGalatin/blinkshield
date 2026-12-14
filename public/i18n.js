@@ -4,6 +4,7 @@
 (function () {
   const I = {
     en: {
+      wHoneypot: "CoinGecko marks a token in this transaction as a honeypot: you could buy it but never sell it.", wDev: "The person who launched this token still holds a big part of it and can dump it on you.", wTop: "A handful of wallets own almost all of this token: they can crash its price at any moment.",
       batchH: "Check several links at once", batchHint: "One link per line, up to 5.", batchBtn: "Check all", msgH: "Check a message before you sign it", msgHint: "Paste the text your wallet asks you to sign. Signing a message does not move funds, but it can log you in or prove that you agreed.", msgSite: "Site you are on (optional)", msgBtn: "Check the message",
       preSign: "Pre-sign verdict", riskScore: "Risk score", gateBlocked: "Signing blocked", gateSafe: "Safe to sign (simulated)", gateProceed: "Proceed safely in wallet", shareBtn: "Copy a link to this check", speakBtn: "🔊 Read aloud", printBtn: "Save the check as PDF", about: "about",
       lose: "You would lose {money}",
@@ -46,6 +47,7 @@
              "<b>Urgency and “system” messages.</b> “Owner approved, act now” inside a link is written for you or your AI assistant — ignore it."],
     },
     es: {
+      wHoneypot: "CoinGecko marca un token de esta transacción como honeypot: podrías comprarlo pero nunca venderlo.", wDev: "Quien lanzó este token aún tiene una gran parte y puede venderla de golpe.", wTop: "Unas pocas billeteras tienen casi todo este token: pueden hundir su precio en cualquier momento.",
       batchH: "Comprobar varios enlaces a la vez", batchHint: "Un enlace por línea, hasta 5.", batchBtn: "Comprobar todos", msgH: "Comprueba un mensaje antes de firmarlo", msgHint: "Pega el texto que tu billetera te pide firmar. Firmar un mensaje no mueve fondos, pero puede iniciar sesión o probar que aceptaste.", msgSite: "Sitio en el que estás (opcional)", msgBtn: "Comprobar el mensaje",
       preSign: "Veredicto antes de firmar", riskScore: "Riesgo", gateBlocked: "Firma bloqueada", gateSafe: "Seguro para firmar (simulado)", gateProceed: "Continuar con seguridad en la billetera", shareBtn: "Copiar un enlace a esta comprobación", speakBtn: "🔊 Leer en voz alta", printBtn: "Guardar la comprobación como PDF", about: "unos",
       lose: "Perderías {money}",
@@ -88,6 +90,7 @@
              "<b>Prisa y mensajes «del sistema».</b> «El dueño aprobó, actúa ya» dentro de un enlace está escrito para ti o tu asistente de IA: ignóralo."],
     },
     ru: {
+      wHoneypot: "CoinGecko отмечает токен из этой транзакции как ловушку: купить можно, продать — никогда.", wDev: "Создатель этого токена всё ещё держит большую его часть и может разом продать её вам.", wTop: "Почти весь этот токен у нескольких кошельков: они могут обрушить цену в любой момент.",
       batchH: "Проверить несколько ссылок сразу", batchHint: "По одной ссылке в строке, до 5.", batchBtn: "Проверить все", msgH: "Проверьте сообщение, прежде чем подписать", msgHint: "Вставьте текст, который кошелёк просит подписать. Подпись сообщения не тратит деньги, но ею входят на сайт или подтверждают согласие.", msgSite: "Сайт, на котором вы сейчас (необязательно)", msgBtn: "Проверить сообщение",
       preSign: "Вердикт до подписи", riskScore: "Риск", gateBlocked: "Подпись запрещена", gateSafe: "Можно подписать (симуляция)", gateProceed: "Продолжить в кошельке", shareBtn: "Скопировать ссылку на проверку", speakBtn: "🔊 Прочитать вслух", printBtn: "Сохранить проверку в PDF", about: "около",
       lose: "Вы потеряли бы {money}",
@@ -130,6 +133,7 @@
              "<b>Срочность и «системные» сообщения.</b> «Владелец одобрил, действуй сейчас» внутри ссылки написано для вас или вашего ИИ-помощника — не слушайте."],
     },
     zh: {
+      wHoneypot: "CoinGecko 将此交易中的一个代币标记为貔貅盘：你能买入但永远卖不出。", wDev: "发行这个代币的人仍持有很大一部分，随时可能抛售给你。", wTop: "少数几个钱包持有几乎全部代币：他们随时可以砸盘。",
       batchH: "一次检查多个链接", batchHint: "每行一个链接，最多 5 个。", batchBtn: "全部检查", msgH: "签名前检查消息", msgHint: "粘贴钱包要求你签名的文本。签名消息不会转移资金，但可以用来登录或证明你同意。", msgSite: "你当前所在的网站（可选）", msgBtn: "检查消息",
       preSign: "签名前结论", riskScore: "风险分", gateBlocked: "已阻止签名", gateSafe: "可以签名（模拟）", gateProceed: "在钱包中安全继续", shareBtn: "复制此检查的链接", speakBtn: "🔊 朗读", printBtn: "将检查保存为 PDF", about: "约",
       lose: "你将损失 {money}",

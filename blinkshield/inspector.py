@@ -75,6 +75,7 @@ def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]],
     if not allow_network or not mints:
         return
     _token2022_check(report, mints[:3])
+    _coingecko_token_card(report, mints[:3])
     from urllib.parse import urlencode
     from .link_guard import safe_fetch_json
     sol_price = (report.get("summary_metrics") or {}).get("sol_price_usd")
@@ -160,6 +161,50 @@ def _known_bad_and_quote(report: dict[str, Any], tx_obj: Any, market_facts: dict
     else:
         rs.append({"severity": "info", "category": "matches_jupiter",
                    "message": f"The Blink's rate is within {abs(d):.1f}% of Jupiter's quote."})
+
+
+def _coingecko_token_card(report: dict[str, Any], mints: list[str]) -> None:
+    """Карточка безопасности CoinGecko onchain по каждому токену транзакции: honeypot, доля разработчика,
+    доля 10 крупнейших держателей, GT Score. Нет ответа — ничего не добавляем (не гадаем)."""
+    from .link_guard import safe_fetch_json
+    rs = report.setdefault("reasons", [])
+    cards = []
+    for m in mints:
+        try:
+            st, d = safe_fetch_json(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{m}/info", timeout_s=8.0)
+        except Exception:
+            continue
+        a = ((d or {}).get("data") or {}).get("attributes") or {} if st == 200 else {}
+        if not a:
+            continue
+        def _num(x):
+            try:
+                return None if x is None else float(x)
+            except (TypeError, ValueError):
+                return None
+        card = {"mint": m, "symbol": a.get("symbol"), "gt_score": _num(a.get("gt_score")),
+                "holders": (a.get("holders") or {}).get("count"),
+                "top10_pct": _num(((a.get("holders") or {}).get("distribution_percentage") or {}).get("top_10")),
+                "developer_pct": _num(a.get("developer_holding_percentage")), "honeypot": a.get("is_honeypot")}
+        cards.append(card)
+        sym = card["symbol"] or m[:6]
+        if str(card["honeypot"]).lower() == "yes":
+            rs.append({"severity": "critical", "category": "coingecko_honeypot",
+                       "message": f"CoinGecko on-chain data marks {sym} as a honeypot: it can be bought but not sold."})
+            report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+            report["risk_score"] = max(int(report.get("risk_score") or 0), 95)
+        if card["developer_pct"] is not None and card["developer_pct"] > 20:
+            rs.append({"severity": "warning", "category": "developer_holds_a_lot",
+                       "message": f"The developer of {sym} still holds {card['developer_pct']:.0f}% of it (CoinGecko on-chain)."})
+            if report["verdict"] == "ALLOW":
+                report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+        if card["top10_pct"] is not None and card["top10_pct"] > 90:
+            rs.append({"severity": "warning", "category": "few_holders_own_it",
+                       "message": f"10 wallets hold {card['top10_pct']:.0f}% of {sym} (CoinGecko on-chain): they can crash the price."})
+            if report["verdict"] == "ALLOW":
+                report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+    if cards:
+        report["coingecko_token_cards"] = cards
 
 
 def _token2022_check(report: dict[str, Any], mints: list[str]) -> None:

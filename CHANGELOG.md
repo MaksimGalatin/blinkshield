@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 — 15 Dec 2026
+- CoinGecko on-chain token card for every token in a transaction: honeypot, developer holding, top-10 wallets, GT Score — in plain words, four languages.
+
 ## 1.2.0 — 14 Dec 2026
 - signMessage / sign-in inspection (domain mismatch, seed-phrase requests, hidden transactions, replay).
 - Blink swap rate compared with Jupiter's quote; known drainer address list.
