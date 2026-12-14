@@ -297,6 +297,8 @@
         <div id="plainDo" class="plain-do"></div>
         <div id="plainSteps" class="plain-steps"></div>
         <button id="shareCheckBtn" type="button" class="share-check hidden">Copy a link to this check</button>
+        <button id="eliBtn" type="button" class="share-check">Explain it even simpler</button>
+        <div id="eliText" class="plain-do" style="font-weight:400"></div>
         <button id="speakBtn" type="button" class="share-check">🔊 Read aloud</button>
         <button id="printBtn" type="button" class="share-check">Save the check as PDF</button>
       </div>
@@ -782,7 +784,7 @@
       else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
     });
     function applyLang() {
-      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("tipsH").textContent = T("tipsH");
+      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH");
       $("tipsList").innerHTML = TL("tips").map((x) => "<li>" + x + "</li>").join("");
       if (currentReport) renderReport(currentReport);
     }
@@ -792,6 +794,16 @@
     ls.onchange = () => { BS_LANG = ls.value; localStorage.setItem("bs_lang", ls.value); applyLang(); };
     (document.querySelector("header") || document.body).appendChild(ls);
     applyLang();
+    // «Объясни ещё проще»: одна бытовая аналогия на главную причину вердикта
+    $("eliBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const cats = new Set((currentReport.reasons || []).map((r) => r.category));
+      const k = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow") ? "eliDrain"
+              : cats.has("token_delegate_approval") ? "eliDelegate" : cats.has("token_clone_or_homoglyph") ? "eliClone"
+              : cats.has("authority_hijack") || cats.has("account_owner_hijack") ? "eliAuthority"
+              : cats.has("prompt_injection_or_obfuscation") ? "eliInjection" : currentReport.verdict === "ALLOW" ? "eliSafe" : "eliDrain";
+      $("eliText").textContent = T(k);
+    });
     // Прочитать вердикт вслух на языке страницы (встроенный синтез речи браузера, без сети)
     $("speakBtn").addEventListener("click", () => {
       if (!("speechSynthesis" in window)) { $("speakBtn").textContent = "Speech not supported here"; return; }
