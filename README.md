@@ -100,9 +100,12 @@ Observed `blinkshield benchmark` output:
 - **Clean Blink Allowed (`GREEN / ALLOW`, Risk Score `0/100`):** [`docs/02_safe_tip_allowed_green.png`](docs/02_safe_tip_allowed_green.png)
 - **Post-Quantum `ML-DSA-87` 1-Byte Tamper Rejection (`ed25519_ok=true`, `pq_ok=false`):** [`docs/03_post_quantum_mldsa87_tamper_rejected.png`](docs/03_post_quantum_mldsa87_tamper_rejected.png)
 - **Adversarial Benchmark (`5/5` attacks blocked, `1/1` clean allowed):** [`docs/04_adversarial_benchmark.png`](docs/04_adversarial_benchmark.png)
+- **Live External TipLink Blink (`GREEN / ALLOW`, resolved via `actions.json`):** [`docs/05_live_tiplink_allowed_green.png`](docs/05_live_tiplink_allowed_green.png)
+- **Live External 1 SOL Transfer (`RED / BLOCK`, unexplained outflow):** [`docs/06_live_transfer_blocked_red.png`](docs/06_live_transfer_blocked_red.png)
 
 ![BlinkShield Red Block Screen](docs/01_drainer_blocked_red.png)
 ![BlinkShield Post-Quantum ML-DSA-87 Rejection](docs/03_post_quantum_mldsa87_tamper_rejected.png)
+![BlinkShield Live External TipLink Allowed](docs/05_live_tiplink_allowed_green.png)
 
 ---
 
