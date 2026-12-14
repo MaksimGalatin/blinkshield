@@ -501,6 +501,9 @@
         const outflowSaid = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow");
         if (cats.has("cannot_sell_back")) why.push(T("wExit"));
         if (cats.has("brand_new_token")) why.push(T("wNew"));
+        if (cats.has("lookalike_domain")) why.unshift(T("wLook"));
+        if (cats.has("token2022_permanent_delegate")) why.push(T("wDelegateT"));
+        if (cats.has("token2022_transfer_hook")) why.push(T("wHook"));
         if (money && !outflowSaid) why.push(T("wCost", {money}));
         $("plainText").textContent = T("doNotSign") + " " + (why.length ? why.join(" ") : T("blockDefault"));
         $("plainDo").textContent = T("doBlock");

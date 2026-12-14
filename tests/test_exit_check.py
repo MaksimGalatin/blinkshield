@@ -32,3 +32,26 @@ def test_brand_new_token_is_a_caution(monkeypatch):
     fresh = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = rep(); I._exit_check(r, {"Tok1": {"price_usd": 0.5, "first_pool_created": fresh}}, True)
     assert r["verdict"] == "CAUTION" and any(x["category"] == "brand_new_token" for x in r["reasons"])
+
+
+def test_lookalike_source_url_blocks_offline():
+    r = rep(); r["source_url"] = "https://jup-ag.com/api/actions/swap"
+    I._exit_check(r, {}, False)
+    assert r["verdict"] == "BLOCK" and r["reasons"][0]["category"] == "lookalike_domain"
+
+
+def test_permanent_delegate_from_rpc_blocks(monkeypatch):
+    import io, json as j
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    payload = {"result": {"value": [{"data": {"parsed": {"info": {"extensions": [{"extension": "permanentDelegate", "state": {"delegate": "D1"}}]}}}}]}}
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: R(j.dumps(payload).encode()))
+    r = rep(); I._token2022_check(r, ["Tok1"])
+    assert r["verdict"] == "BLOCK" and r["reasons"][-1]["category"] == "token2022_permanent_delegate"
+
+
+def test_known_project_domain_is_noted():
+    r = rep(); r["source_url"] = "https://worker.jup.ag/blinks/swap/SOL-USDC"
+    I._exit_check(r, {}, False)
+    assert any(x["category"] == "known_project_domain" for x in r["reasons"]) and r["verdict"] == "ALLOW"

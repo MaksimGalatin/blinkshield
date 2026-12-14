@@ -57,9 +57,24 @@ SOL_MINT = "So11111111111111111111111111111111111111112"
 def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]], allow_network: bool) -> None:
     """Можно ли продать токен из транзакции обратно: котировка Jupiter токен → SOL на ~$20 по цене CoinGecko.
     Нет маршрута — CAUTION; потеря больше половины — BLOCK (скрытая комиссия или ловушка). Без сети — пропуск."""
+    from .typosquat import lookalike
+    lk = lookalike(str(report.get("source_url") or ""))
+    if lk:
+        report.setdefault("reasons", []).append({"severity": "critical", "category": "lookalike_domain",
+            "message": f"The link's site {lk['domain']} imitates {lk['looks_like']}: a phishing look-alike."})
+        report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+        report["risk_score"] = max(int(report.get("risk_score") or 0), 95)
+    else:
+        from urllib.parse import urlparse as _up
+        from .typosquat import KNOWN, _registrable
+        h = (_up(str(report.get("source_url") or "")).hostname or "").lower()
+        if h and _registrable(h) in KNOWN:
+            report.setdefault("reasons", []).append({"severity": "info", "category": "known_project_domain",
+                "message": f"The link is served by {_registrable(h)}, a well-known Solana project. BlinkShield still checks what it asks you to sign."})
     mints = [m for m in ((report.get("transaction_analysis") or {}).get("token_mints") or []) if m and m != SOL_MINT]
     if not allow_network or not mints:
         return
+    _token2022_check(report, mints[:3])
     from urllib.parse import urlencode
     from .link_guard import safe_fetch_json
     sol_price = (report.get("summary_metrics") or {}).get("sol_price_usd")
@@ -108,6 +123,34 @@ def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]],
                        "message": f"Selling $20 of this token back returns only {100 - x['loss_pct']:.0f}% of its CoinGecko value: hidden fee or trap."})
             report["verdict"], report["traffic_light"] = "BLOCK", "RED"
             report["risk_score"] = max(int(report.get("risk_score") or 0), 90)
+
+
+def _token2022_check(report: dict[str, Any], mints: list[str]) -> None:
+    """Опасные расширения Token-2022 у токенов транзакции: постоянный делегат может забрать токены, хук — запретить продажу."""
+    import json as _json
+    import os as _os
+    import urllib.request as _u
+    from .solana_tx import DEFAULT_SOLANA_RPC
+    url = (_os.environ.get("SOLANA_RPC_URL") or DEFAULT_SOLANA_RPC).strip()
+    try:
+        body = _json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [mints, {"encoding": "jsonParsed"}]}).encode()
+        with _u.urlopen(_u.Request(url, data=body, headers={"Content-Type": "application/json"}), timeout=10) as r:
+            vals = (_json.loads(r.read()).get("result") or {}).get("value") or []
+    except Exception:
+        return
+    rs = report.setdefault("reasons", [])
+    for m, v in zip(mints, vals):
+        exts = ((((v or {}).get("data") or {}).get("parsed") or {}).get("info") or {}).get("extensions") or []
+        names = {e.get("extension"): (e.get("state") or {}) for e in exts}
+        if (names.get("permanentDelegate") or {}).get("delegate"):
+            rs.append({"severity": "critical", "category": "token2022_permanent_delegate",
+                       "message": "This token has a permanent delegate: its issuer can move or burn your tokens at any time."})
+            report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+        if (names.get("transferHook") or {}).get("programId"):
+            rs.append({"severity": "warning", "category": "token2022_transfer_hook",
+                       "message": "This token runs a program on every transfer: it can block you from selling."})
+            if report["verdict"] == "ALLOW":
+                report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
 
 def _build_reasons_and_verdict(
     *,
