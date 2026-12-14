@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 from dataclasses import dataclass
 from typing import Any
@@ -162,3 +163,75 @@ def safe_fetch_json(
         if not isinstance(data, dict):
             raise ValueError("Solana Action endpoint должен возвращать JSON-объект.")
         return resp.status_code, data
+
+
+def match_actions_json_path(req_path: str, path_pattern: str, api_path: str) -> str | None:
+    """Сопоставляет URL-путь с правилом Solana Actions actions.json (поддержка * и **)."""
+    if not path_pattern or not api_path:
+        return None
+    parts: list[str] = ["^"]
+    idx = 0
+    while idx < len(path_pattern):
+        if path_pattern.startswith("**", idx):
+            parts.append("(.*)")
+            idx += 2
+        elif path_pattern[idx] == "*":
+            parts.append("([^/]*)")
+            idx += 1
+        else:
+            parts.append(re.escape(path_pattern[idx]))
+            idx += 1
+    parts.append("$")
+    m = re.match("".join(parts), req_path)
+    if not m:
+        return None
+    captures = list(m.groups())
+    cap_idx = 0
+    out_chars: list[str] = []
+    j = 0
+    while j < len(api_path):
+        if api_path.startswith("**", j) and cap_idx < len(captures):
+            out_chars.append(captures[cap_idx])
+            cap_idx += 1
+            j += 2
+        elif api_path[j] == "*" and cap_idx < len(captures):
+            out_chars.append(captures[cap_idx])
+            cap_idx += 1
+            j += 1
+        else:
+            out_chars.append(api_path[j])
+            j += 1
+    return "".join(out_chars)
+
+
+def resolve_actions_json_url(page_url: str, *, timeout_s: float = 6.0) -> str | None:
+    """Пробует разрешить веб-URL Blink (например tiplink.io/blinks/...) через <origin>/actions.json."""
+    parsed = urlparse(page_url)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        return None
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    actions_index_url = f"{origin}/actions.json"
+    try:
+        status, rules_doc = safe_fetch_json(actions_index_url, method="GET", timeout_s=timeout_s)
+    except Exception:
+        return None
+    if status >= 400:
+        return None
+    rules = rules_doc.get("rules")
+    if not isinstance(rules, list):
+        return None
+
+    req_path = parsed.path or "/"
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        mapped = match_actions_json_path(req_path, str(rule.get("pathPattern") or ""), str(rule.get("apiPath") or ""))
+        if not mapped:
+            continue
+        candidate = mapped if mapped.startswith("https://") else urljoin(origin + "/", mapped.lstrip("/"))
+        if parsed.query:
+            sep = "&" if urlparse(candidate).query else "?"
+            candidate = f"{candidate}{sep}{parsed.query}"
+        assert_safe_public_url(candidate)
+        return candidate
+    return None

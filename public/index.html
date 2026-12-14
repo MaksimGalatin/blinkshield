@@ -214,7 +214,9 @@
         <button class="sc-btn block" data-scenario="homoglyph-clone" type="button">USDС Homoglyph Clone [BLOCK]</button>
         <button class="sc-btn block" data-scenario="prompt-injection" type="button">Hidden Unicode Tag + Prompt Injection [BLOCK]</button>
         <button class="sc-btn block" data-scenario="thin-pool-ripoff" type="button">Thin-Pool CoinGecko Mismatch [BLOCK]</button>
-        <button class="sc-btn ext" id="extJupBtn" type="button">Live External: Jupiter SOL-USDC Blink</button>
+        <button class="sc-btn ext" id="extTiplinkBtn" type="button">Live External: TipLink Donate [ALLOW]</button>
+        <button class="sc-btn block" id="extTransferBtn" type="button">Live External: 1 SOL Transfer [BLOCK]</button>
+        <button class="sc-btn ext" id="extJupBtn" type="button">Live External: Jupiter Swap [CAUTION]</button>
       </div>
       <div id="statusMsg" class="status-line"></div>
     </section>
@@ -515,6 +517,16 @@
         $("blinkUrlInput").value = `${window.location.origin}/api/actions/${slug}`;
         runInspection({ scenario: slug });
       });
+    });
+    $("extTiplinkBtn").addEventListener("click", () => {
+      const ext = "https://tiplink.io/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T";
+      $("blinkUrlInput").value = ext;
+      runInspection({ url: ext });
+    });
+    $("extTransferBtn").addEventListener("click", () => {
+      const ext = "https://solana-actions.vercel.app/transfer-sol";
+      $("blinkUrlInput").value = ext;
+      runInspection({ url: ext });
     });
     $("extJupBtn").addEventListener("click", () => {
       const ext = "https://worker.jup.ag/blinks/swap/SOL-USDC";

@@ -1,0 +1,340 @@
+{
+  "scanned_at": "2026-12-14T16:28:31Z",
+  "total_urls": 20,
+  "summary": {
+    "GREEN": 5,
+    "YELLOW": 12,
+    "RED": 2,
+    "ERROR": 1
+  },
+  "results": [
+    {
+      "input_url": "https://tiplink.io/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+      "resolved_source_url": "https://tiplink.io/api/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+      "status": "inspected",
+      "verdict": "ALLOW",
+      "traffic_light": "GREEN",
+      "risk_score": 0,
+      "reasons": [
+        "verified_clean"
+      ],
+      "text_clean": true,
+      "tx_instructions": 3,
+      "sol_outflow": 0.01,
+      "simulation_executed": true,
+      "simulation_slot": 481475792,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://tiplink.io/api/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+      "resolved_source_url": "https://tiplink.io/api/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+      "status": "inspected",
+      "verdict": "ALLOW",
+      "traffic_light": "GREEN",
+      "risk_score": 0,
+      "reasons": [
+        "verified_clean"
+      ],
+      "text_clean": true,
+      "tx_instructions": 3,
+      "sol_outflow": 0.01,
+      "simulation_executed": true,
+      "simulation_slot": 481475803,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/transfer-sol",
+      "resolved_source_url": "https://solana-actions.vercel.app/api/actions/transfer-sol",
+      "status": "inspected",
+      "verdict": "BLOCK",
+      "traffic_light": "RED",
+      "risk_score": 65,
+      "reasons": [
+        "large_unexplained_sol_outflow"
+      ],
+      "text_clean": true,
+      "tx_instructions": 1,
+      "sol_outflow": 1.0,
+      "simulation_executed": true,
+      "simulation_slot": 481475818,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/memo",
+      "resolved_source_url": "https://solana-actions.vercel.app/api/actions/memo",
+      "status": "inspected",
+      "verdict": "ALLOW",
+      "traffic_light": "GREEN",
+      "risk_score": 0,
+      "reasons": [
+        "verified_clean"
+      ],
+      "text_clean": true,
+      "tx_instructions": 2,
+      "sol_outflow": 0,
+      "simulation_executed": true,
+      "simulation_slot": 481475833,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/api/actions/transfer-sol",
+      "resolved_source_url": "https://solana-actions.vercel.app/api/actions/transfer-sol",
+      "status": "inspected",
+      "verdict": "BLOCK",
+      "traffic_light": "RED",
+      "risk_score": 65,
+      "reasons": [
+        "large_unexplained_sol_outflow"
+      ],
+      "text_clean": true,
+      "tx_instructions": 1,
+      "sol_outflow": 1.0,
+      "simulation_executed": true,
+      "simulation_slot": 481475842,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/api/actions/memo",
+      "resolved_source_url": "https://solana-actions.vercel.app/api/actions/memo",
+      "status": "inspected",
+      "verdict": "ALLOW",
+      "traffic_light": "GREEN",
+      "risk_score": 0,
+      "reasons": [
+        "verified_clean"
+      ],
+      "text_clean": true,
+      "tx_instructions": 2,
+      "sol_outflow": 0,
+      "simulation_executed": true,
+      "simulation_slot": 481475848,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/api/actions/chaining-basics",
+      "resolved_source_url": "https://solana-actions.vercel.app/api/actions/chaining-basics",
+      "status": "inspected",
+      "verdict": "ALLOW",
+      "traffic_light": "GREEN",
+      "risk_score": 0,
+      "reasons": [
+        "verified_clean"
+      ],
+      "text_clean": true,
+      "tx_instructions": 2,
+      "sol_outflow": 0,
+      "simulation_executed": true,
+      "simulation_slot": 481475858,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://solana-actions.vercel.app/api/actions/stake",
+      "status": "provider_error",
+      "error": "Action POST https://solana-actions.vercel.app/api/actions/stake?validator=5ZWgXcyqrrNpQHCme5SdC5hCeYb2o3fEJhF7Gok3bTVN&amount=1 вернул HTTP 400: The minimum stake amount is 1000000000"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/SOL-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/SOL-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/USDC-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/USDC-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/BONK-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/BONK-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/JUP-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/JUP-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/WIF-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/WIF-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/RAY-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/RAY-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/JTO-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/JTO-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/PYTH-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/PYTH-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/RNDR-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/RNDR-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/POPCAT-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/POPCAT-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/ORCA-USDC",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/ORCA-USDC",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    },
+    {
+      "input_url": "https://worker.jup.ag/blinks/swap/USDT-SOL",
+      "resolved_source_url": "https://worker.jup.ag/blinks/swap/USDT-SOL",
+      "status": "inspected",
+      "verdict": "CAUTION",
+      "traffic_light": "YELLOW",
+      "risk_score": 30,
+      "reasons": [
+        "action_disabled_by_provider"
+      ],
+      "text_clean": true,
+      "tx_instructions": 0,
+      "sol_outflow": null,
+      "simulation_executed": false,
+      "simulation_slot": null,
+      "receipt_scheme": "ed25519+ML-DSA-87"
+    }
+  ]
+}

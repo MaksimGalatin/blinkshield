@@ -106,3 +106,54 @@ def test_self_url_dispatch_through_inspect_blink_url() -> None:
     )
     assert rep["verdict"] == "ALLOW"
     assert rep["traffic_light"] == "GREEN"
+
+
+def test_actions_json_mapping_and_action_parameters(monkeypatch) -> None:
+    from blinkshield import inspector as insp_mod
+    from blinkshield import link_guard as lg_mod
+
+    assert (
+        lg_mod.match_actions_json_path("/blinks/donate", "/blinks/**", "/api/blinks/**")
+        == "/api/blinks/donate"
+    )
+
+    tx_b64 = post_action_transaction("safe-tip", DEFAULT_DEMO_USER)["transaction"]
+    calls: list[tuple[str, str, dict | None]] = []
+
+    def fake_fetch(url: str, *, method: str = "GET", json_body: dict | None = None, timeout_s: float = 10.0):
+        calls.append((method, url, json_body))
+        if method == "GET" and url.startswith("https://example.org/blinks/tip"):
+            raise ValueError("Endpoint вернул невалидный JSON (HTTP 200).")
+        if method == "GET" and url == "https://example.org/actions.json":
+            return 200, {"rules": [{"pathPattern": "/blinks/**", "apiPath": "/api/blinks/**"}]}
+        if method == "GET" and url.startswith("https://example.org/api/blinks/tip"):
+            return 200, {
+                "type": "action",
+                "title": "Tip Author",
+                "label": "Tip 0.05 SOL",
+                "description": "Send a small tip",
+                "links": {
+                    "actions": [
+                        {
+                            "label": "Send Memo Tip",
+                            "href": "/api/blinks/tip",
+                            "parameters": [{"name": "memo", "type": "textarea"}],
+                        }
+                    ]
+                },
+            }
+        if method == "POST":
+            return 200, {"transaction": tx_b64}
+        raise AssertionError(f"Unexpected fetch: {method} {url}")
+
+    monkeypatch.setattr(lg_mod, "assert_safe_public_url", lambda u: u)
+    monkeypatch.setattr(lg_mod, "safe_fetch_json", fake_fetch)
+    monkeypatch.setattr(insp_mod, "safe_fetch_json", fake_fetch)
+    monkeypatch.setattr(insp_mod, "fetch_sol_price_usd", lambda allow_network=True: 150.0)
+
+    rep = inspect_blink_url("https://example.org/blinks/tip?dest=abc", simulate=False, allow_network=True)
+    assert rep["source_url"] == "https://example.org/api/blinks/tip?dest=abc"
+    assert rep["verdict"] == "ALLOW"
+    post_calls = [c for c in calls if c[0] == "POST"]
+    assert len(post_calls) == 1
+    assert post_calls[0][2]["data"]["memo"] == "BlinkShield pre-sign check"

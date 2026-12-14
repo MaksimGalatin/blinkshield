@@ -5,7 +5,7 @@
 **Tagline:** Pre-sign firewall for Solana Blinks & Actions with CoinGecko market truth, Mainnet RPC simulation, prompt-injection sanitization, and Ed25519 + ML-DSA-87 receipts.  
 **Live App:** https://blinkshield.vercel.app  
 **GitHub Repo:** https://github.com/MaksimGalatin/blinkshield  
-**Author:** Maksim Galatin (`CODE Eternal LLC`, `codeofdigitaleternity@gmail.com`)  
+**Author:** Maksim Galatin (`CODE Eternal LLC`, `contact@codeofdigitaleternity.com`)  
 **Data Attribution:** Data by CoinGecko (CoinGecko API & GeckoTerminal)
 
 ---
@@ -24,8 +24,9 @@ Solana Blinks and Actions turn any post on X, Telegram, or Discord into an inter
 5. **Post-Quantum Hybrid Receipts (`Ed25519 + ML-DSA-87`):** Every inspection report is signed with SHA-256 + Ed25519 + ML-DSA-87 (NIST FIPS 204). Anyone can click **`Tamper 1 PQ Byte (Demo)`** live on the site to verify that flipping 1 post-quantum byte immediately invalidates the receipt even when classical Ed25519 remains intact.
 
 ### Verified Numbers (Reproducible)
-- `pytest -v`: **30 passed** (`tests/`)
+- `pytest -v`: **31 passed** (`tests/`, offline deterministic suite including `actions.json` + `parameters` resolution)
 - `blinkshield benchmark` / `/api/benchmark`: **5/5 attacks blocked**, **1/1 clean Blinks allowed** (`safe-tip` -> GREEN, `drainer-airdrop` / `authority-hijack` / `homoglyph-clone` / `prompt-injection` / `thin-pool-ripoff` -> RED)
+- `python research/run_live_scan.py`: **20 real public Blinks scanned live** (`5 GREEN` TipLink/Memo/Chaining via `actions.json`, `2 RED` blocked 1 SOL transfers, `12 YELLOW` disabled Jupiter swaps, `1` upstream HTTP 400 recorded in `research/live_actions_scan_2026-12-14.json`)
 - Live production verified on `https://blinkshield.vercel.app` (`PQ Active: Ed25519 + ML-DSA-87`, live CoinGecko SOL price, live Solana Mainnet simulation slot, 1-byte PQ tamper rejection).
 
 ---

@@ -22,6 +22,8 @@
    - Click **`Verify Hybrid Receipt`** -> `VALID: sha256_ok=true, ed25519_ok=true, pq_ok=true`.
    - Click **`Tamper 1 PQ Byte (Demo)`** -> proves classical `Ed25519` still passes (`ed25519_ok=true`), while `ML-DSA-87` detects the 1-byte tamper and **rejects the receipt (`valid=false`)**.
 
-5. **2:15 – 2:35 · Benchmark & Closing (20s)**
-   - Click **`Run Adversarial Benchmark`** (`5/5` attacks blocked, `1/1` clean allowed) or show `pytest -v` (`28 passed`).
+5. **2:15 – 2:45 · Real External Blinks & Benchmark Closing (30s)**
+   - Click **`Live External: TipLink Donate [ALLOW]`** (`https://tiplink.io/blinks/donate?...`): BlinkShield resolves `tiplink.io/actions.json`, decodes the `0.01 SOL` tip, checks CoinGecko, and allows signing (`GREEN`).
+   - Click **`Live External: 1 SOL Transfer [BLOCK]`** (`https://solana-actions.vercel.app/transfer-sol`): BlinkShield detects `1.0000 SOL` unexplained outflow with no asset return and blocks it live (`RED`).
+   - Click **`Run Adversarial Benchmark`** (`5/5` attacks blocked, `1/1` clean allowed) or show `pytest -v` (`31 passed`).
    - Show GitHub repo `github.com/MaksimGalatin/blinkshield` and CoinGecko attribution.

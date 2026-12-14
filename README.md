@@ -6,7 +6,7 @@
 
 **Live App:** [https://blinkshield.vercel.app](https://blinkshield.vercel.app)  
 **Data by CoinGecko** (CoinGecko API & GeckoTerminal).  
-Built by **Maksim Galatin** (`CODE Eternal LLC`, `codeofdigitaleternity@gmail.com`) for the **CoinGecko × Superteam Long Tail** hackathon — **Consumer Apps** track.  
+Built by **Maksim Galatin** (`CODE Eternal LLC`, `contact@codeofdigitaleternity.com`) for the **CoinGecko × Superteam Long Tail** hackathon — **Consumer Apps** track.  
 MIT License.
 
 ---
@@ -72,7 +72,9 @@ blinkshield benchmark
 # 3. Inspect a live scenario with real CoinGecko prices & Mainnet RPC simulation
 blinkshield inspect drainer-airdrop
 
-# 4. Inspect any external Blink or raw base64 Solana transaction
+# 4. Inspect any external Blink (via actions.json or direct Action API) or raw base64 Solana transaction
+blinkshield inspect "https://tiplink.io/blinks/donate?dest=4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T"
+blinkshield inspect https://solana-actions.vercel.app/transfer-sol
 blinkshield inspect https://worker.jup.ag/blinks/swap/SOL-USDC
 blinkshield serve --port 8787
 ```
@@ -80,7 +82,15 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `30 passed`
+- **`pytest -v`:** `31 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+
+## Live External Blink Sweep (14 Dec 2026)
+
+[`research/run_live_scan.py`](research/run_live_scan.py) inspects **20 real public Solana Blink / Action URLs** over live HTTP, Mainnet RPC `simulateTransaction`, and CoinGecko pricing; results are saved in [`research/live_actions_scan_2026-12-14.json`](research/live_actions_scan_2026-12-14.json):
+- **`GREEN / ALLOW` (5/20):** `tiplink.io/blinks/donate` (auto-resolved via `tiplink.io/actions.json` -> `/api/blinks/donate`, `0.01 SOL` tip), direct `tiplink.io/api/blinks/donate`, `solana-actions.vercel.app/memo` (via `actions.json`), direct `/api/actions/memo`, and `/api/actions/chaining-basics` (via Action `parameters.data`).
+- **`RED / BLOCK` (2/20):** `solana-actions.vercel.app/transfer-sol` (via `actions.json`) and `/api/actions/transfer-sol` — flagged with `large_unexplained_sol_outflow` (`1.0000 SOL` transfer with no verifiable asset return).
+- **`YELLOW / CAUTION` (12/20):** 12 `worker.jup.ag/blinks/swap/*` pairs (`SOL-USDC`, `USDC-SOL`, `BONK-SOL`, `JUP-USDC`, `WIF-SOL`, `RAY-USDC`, `JTO-SOL`, `PYTH-USDC`, `RNDR-USDC`, `POPCAT-SOL`, `ORCA-USDC`, `USDT-SOL`), which currently return HTTP 200 with `disabled: true` (`Token metadata not found.`).
+- **Provider Error (1/20):** `solana-actions.vercel.app/api/actions/stake` returned `HTTP 400` from the upstream endpoint (`The minimum stake amount is 1000000000`), reported transparently rather than skipped.
 
 ---
 

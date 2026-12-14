@@ -19,7 +19,7 @@ from .coingecko import (
     fetch_solana_token_fact,
 )
 from .demos import ACTION_SCENARIOS, DEFAULT_DEMO_USER, get_action_metadata, post_action_transaction
-from .link_guard import assert_safe_public_url, safe_fetch_json, unwrap_blink_url
+from .link_guard import assert_safe_public_url, resolve_actions_json_url, safe_fetch_json, unwrap_blink_url
 from .proof import sign_report
 from .sanitizer import scan_action_texts
 from .solana_tx import decode_solana_transaction, simulate_solana_transaction
@@ -426,20 +426,44 @@ def inspect_blink_url(
     if not allow_network:
         raise RuntimeError("Внешние HTTP-запросы отключены в офлайн-режиме.")
 
-    status_get, action_json = safe_fetch_json(target.action_url, method="GET")
+    resolved_action_url = target.action_url
+    try:
+        status_get, action_json = safe_fetch_json(resolved_action_url, method="GET")
+    except ValueError as orig_exc:
+        # Если передана веб-страница Blink (например tiplink.io/blinks/donate), пробуем стандартный actions.json сайта
+        mapped_url = resolve_actions_json_url(resolved_action_url)
+        if not mapped_url or mapped_url == resolved_action_url:
+            raise orig_exc
+        resolved_action_url = mapped_url
+        status_get, action_json = safe_fetch_json(resolved_action_url, method="GET")
     if status_get >= 400:
         raise ValueError(f"Action GET вернул ошибку HTTP {status_get}.")
 
-    # Определяем целевой URL для POST-запроса (из links.actions[0].href или сам action_url)
-    post_href = target.action_url
+    # Определяем целевой URL для POST-запроса (из links.actions[0].href или сам resolved_action_url)
+    post_href = resolved_action_url
+    post_body: dict[str, Any] = {"account": acct}
     actions_list = (action_json.get("links") or {}).get("actions") or []
     if isinstance(actions_list, list) and actions_list:
         first = actions_list[0]
-        if isinstance(first, dict) and first.get("href"):
-            candidate = str(first["href"])
-            # Подставляем базовое тестовое значение в шаблонные параметры {amount} если они есть
-            candidate = re.sub(r"\{[^}]+\}", "0.1", candidate)
-            post_href = urljoin(target.action_url, candidate)
+        if isinstance(first, dict):
+            raw_href = str(first.get("href") or "")
+            placeholders = set(re.findall(r"\{([^}]+)\}", raw_href))
+            if raw_href:
+                candidate = re.sub(r"\{[^}]+\}", "0.1", raw_href)
+                post_href = urljoin(resolved_action_url, candidate)
+            extra_params = first.get("parameters") or []
+            if isinstance(extra_params, list):
+                data_fields: dict[str, Any] = {}
+                for p in extra_params:
+                    if not isinstance(p, dict) or not p.get("name"):
+                        continue
+                    pname = str(p["name"])
+                    if pname in placeholders:
+                        continue
+                    ptype = str(p.get("type") or "text").lower()
+                    data_fields[pname] = "0.1" if ptype == "number" or pname == "amount" else "BlinkShield pre-sign check"
+                if data_fields:
+                    post_body["data"] = data_fields
 
     # Если Action помечен disabled=true (как например Jupiter когда swap отключен), фиксируем это честно
     if action_json.get("disabled") and not actions_list:
@@ -455,7 +479,7 @@ def inspect_blink_url(
         report = {
             "schema": "blinkshield.report.v1",
             "inspected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source_url": target.action_url,
+            "source_url": resolved_action_url,
             "wallet_address": acct,
             "verdict": "CAUTION" if scan["clean"] else "BLOCK",
             "traffic_light": "YELLOW" if scan["clean"] else "RED",
@@ -481,7 +505,7 @@ def inspect_blink_url(
         report["receipt"] = sign_report(report)
         return report
 
-    status_post, post_data = safe_fetch_json(post_href, method="POST", json_body={"account": acct})
+    status_post, post_data = safe_fetch_json(post_href, method="POST", json_body=post_body)
     if status_post >= 400:
         raise ValueError(f"Action POST {post_href} вернул HTTP {status_post}: {post_data.get('message') or post_data}")
 
@@ -490,7 +514,7 @@ def inspect_blink_url(
         raise ValueError("Ответ Action POST не содержит base64 поля 'transaction'.")
 
     return inspect_action_bundle(
-        source_url=target.action_url,
+        source_url=resolved_action_url,
         action_json=action_json,
         tx_base64=tx_b64,
         wallet_address=acct,
