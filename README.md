@@ -13,7 +13,7 @@ MIT License.
 
 ## What BlinkShield Does for Everyday Users
 
-**Made for someone new to crypto.** Every verdict ends with an **In plain words** box: one or two sentences without jargon and one thing to do. For the fake airdrop it says: *"Do not sign. Signing would send 1.5 SOL (about $85) out of your wallet, and the link does not say so."* and *"Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds."* The text is built in the page from the same report (outflow, CoinGecko price, reason categories); nothing is guessed.
+**Made for someone new to crypto.** Every verdict ends with an **In plain words** box: one or two sentences without jargon and one thing to do. For the fake airdrop it says: *"Do not sign. Signing would send 1.5 SOL (about $85) out of your wallet, and the link does not say so."* and *"Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds."* The text is built in the page from the same report (outflow, CoinGecko price, reason categories); nothing is guessed. **Share a check:** after inspecting a Blink, *Copy a link to this check* gives `https://blinkshield.vercel.app/?check=<the Blink URL>`; whoever opens it sees the same inspection run live in their own browser session — useful to warn a friend before they sign.
 
 Paste any **Solana Blink / Action URL** (`https://...`, `solana-action:...`, `https://dial.to/?action=...`) or a **raw unsigned base64 Solana transaction**:
 

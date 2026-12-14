@@ -116,6 +116,7 @@
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
+    .share-check { margin-top: 10px; cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; }
     .light-dot {
       width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
       font-weight: 800; font-size: 13px; color: #050a14; flex-shrink: 0;
@@ -283,6 +284,7 @@
         <div class="plain-h">In plain words</div>
         <div id="plainText"></div>
         <div id="plainDo" class="plain-do"></div>
+        <button id="shareCheckBtn" type="button" class="share-check hidden">Copy a link to this check</button>
       </div>
 
       <div class="metrics-grid" id="metricsGrid"></div>
@@ -467,6 +469,8 @@
       $("lightDot").textContent = rep.traffic_light;
       $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
       plainWords(rep);
+      $("shareCheckBtn").classList.toggle("hidden", !($("blinkUrlInput").value || "").trim());
+      $("shareCheckBtn").textContent = "Copy a link to this check";
 
       if (rep.verdict === "ALLOW") {
         $("verdictTitle").textContent = "ALLOW — Safe to Review in Wallet";
@@ -671,6 +675,20 @@
           </tr>
         `).join("") + `</tbody></table>`;
     });
+
+    // Ссылка на проверку: ?check=<Blink URL> открывает страницу и сразу проверяет эту ссылку — ей можно поделиться
+    $("shareCheckBtn").addEventListener("click", async () => {
+      const u = ($("blinkUrlInput").value || "").trim();
+      if (!u) return;
+      const link = location.origin + location.pathname + "?check=" + encodeURIComponent(u);
+      try { await navigator.clipboard.writeText(link); $("shareCheckBtn").textContent = "Link copied"; }
+      catch (e) { prompt("Copy this link:", link); }
+    });
+    const sharedCheck = new URLSearchParams(location.search).get("check");
+    if (sharedCheck && /^(https:\/\/|solana-action:)/i.test(sharedCheck)) {
+      $("blinkUrlInput").value = sharedCheck;
+      runInspection({ url: sharedCheck });
+    }
 
     loadHealth();
   </script>
