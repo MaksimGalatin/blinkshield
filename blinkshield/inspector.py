@@ -616,6 +616,7 @@ def inspect_blink_url(
             "coingecko_truth": {"sol_price_usd": sol_price, "data_attribution": DATA_ATTRIBUTION},
             "data_attribution": DATA_ATTRIBUTION,
         }
+        _exit_check(report, {}, allow_network)
         report["receipt"] = sign_report(report)
         return report
 
