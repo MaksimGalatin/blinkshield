@@ -27,3 +27,16 @@ def test_run_once_replies_to_each_chat():
         return {"ok": True}
 
     assert run("T", api=api, once=True) == 2 and {p["chat_id"] for p in sent} == {1, 2}
+
+
+def test_webhook_secret_and_reply(monkeypatch):
+    import json
+    from blinkshield import server as S
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    assert S._telegram_webhook(b"{}", "x")[0] == 503
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "s3cret")
+    assert S._telegram_webhook(b"{}", "wrong")[0] == 401
+    sent = []
+    upd = json.dumps({"update_id": 1, "message": {"chat": {"id": 9}, "text": "/start"}}).encode()
+    assert S._telegram_webhook(upd, "s3cret", send=sent.append)[0] == 200
+    assert json.loads(sent[0])["chat_id"] == 9 and "Blink" in json.loads(sent[0])["text"]

@@ -39,12 +39,46 @@ _LIMITED = {("POST", "/api/inspect"), ("POST", "/api/inspect-batch"), ("POST", "
 BATCH_MAX = 5
 
 
+def _telegram_webhook(body_bytes: bytes, secret_header: str, send=None) -> tuple[int, str, bytes]:
+    """Вебхук Telegram-бота: Telegram присылает сообщение, мы отвечаем вердиктом. Токен и секрет — только из окружения;
+    запрос без верного секрета (заголовок X-Telegram-Bot-Api-Secret-Token) отклоняется."""
+    import hmac
+    import urllib.request
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    secret = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    if not token or not secret:
+        return 503, "application/json; charset=utf-8", b'{"error":"bot not configured"}'
+    if not hmac.compare_digest(secret_header or "", secret):
+        return 401, "application/json; charset=utf-8", b'{"error":"bad secret"}'
+    try:
+        upd = json.loads(body_bytes or b"{}")
+    except ValueError:
+        return 200, "application/json; charset=utf-8", b"{}"
+    msg = upd.get("message") or {}
+    chat = (msg.get("chat") or {}).get("id")
+    if chat is None:
+        return 200, "application/json; charset=utf-8", b"{}"
+    from .telegram_bot import answer_for
+    text = answer_for(msg.get("text") or msg.get("caption") or "")
+    payload = json.dumps({"chat_id": chat, "text": text, "disable_web_page_preview": True}).encode()
+    if send is None:
+        req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=payload, headers={"Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(req, timeout=20).read()
+        except Exception:
+            pass
+    else:
+        send(payload)
+    return 200, "application/json; charset=utf-8", b"{}"
+
+
 def _route_request(
     method: str,
     raw_path: str,
     body_bytes: bytes,
     host_header: str = "",
     client: str = "",
+    secret_header: str = "",
 ) -> tuple[int, str, bytes]:
     """Чистая маршрутизация запросов — легко тестируется в pytest без подъёма сокета."""
     parsed = urlparse(raw_path)
@@ -224,6 +258,9 @@ def _route_request(
         rep["receipt"] = sign_report(rep)
         return 200, "application/json; charset=utf-8", json.dumps(rep, ensure_ascii=False).encode("utf-8")
 
+    if method == "POST" and path == "/api/telegram":
+        return _telegram_webhook(body_bytes, secret_header)
+
     if method == "POST" and path == "/api/verify":
         try:
             report_obj = payload.get("report") if isinstance(payload.get("report"), dict) else payload
@@ -270,7 +307,7 @@ class BlinkShieldHandler(BaseHTTPRequestHandler):
         host_hdr = self.headers.get("Host") or ""
         fwd = (self.headers.get("X-Real-IP") or self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
         client = fwd or (self.client_address[0] if self.client_address else "")
-        status, ctype, content = _route_request(method, self.path, body, host_hdr, client)
+        status, ctype, content = _route_request(method, self.path, body, host_hdr, client, self.headers.get("X-Telegram-Bot-Api-Secret-Token") or "")
         self.send_response(status)
         if status == 429:
             self.send_header("Retry-After", "60")
