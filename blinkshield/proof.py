@@ -119,6 +119,8 @@ def sign_report(body: dict[str, Any]) -> dict[str, str]:
         receipt["pq_alg"] = pq_alg
         receipt["pq_public_b64"] = base64.b64encode(_pub_bytes(pq_priv.public_key())).decode("ascii")
         receipt["pq_signature_b64"] = base64.b64encode(pq_priv.sign(data)).decode("ascii")
+    # ровно подписанные байты — браузер читателя проверяет по ним обе подписи сам, без нашего сервера (public/pqverify.js)
+    receipt["signed_bytes_b64"] = base64.b64encode(data).decode("ascii")
     return receipt
 
 

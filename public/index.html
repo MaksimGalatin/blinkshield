@@ -111,6 +111,8 @@
     .verdict-banner.GREEN { background: var(--green-bg); border-color: var(--green); }
     .verdict-banner.YELLOW { background: var(--yellow-bg); border-color: var(--yellow); }
     .verdict-banner.RED { background: var(--red-bg); border-color: var(--red); }
+    .pqv button { cursor: pointer; margin: 8px 8px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; font-weight: 600; }
+    .pqv-out { margin-top: 8px; font-size: 13px; } .pqv-verdict.ok { color: #6ee7b7; font-weight: 700; } .pqv-verdict.bad { color: #fca5a5; font-weight: 700; } .pqv-note { opacity: .75; }
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
@@ -328,6 +330,8 @@
             <button id="downloadBtn" type="button">Download Signed JSON</button>
           </div>
           <div id="pqVerifyOutput" class="mono-box hidden" style="margin-top:10px;"></div>
+          <div style="margin-top:12px;font-size:13px;color:var(--muted);">Or check it in <b>your own browser</b>, without our server: SHA-256 and Ed25519 with WebCrypto, ML-DSA-87 with the open <a href="https://github.com/paulmillr/noble-post-quantum">@noble/post-quantum</a> library.</div>
+          <div id="pqvBrowser" class="pqv"></div>
         </div>
       </div>
     </section>
@@ -343,6 +347,15 @@
     </footer>
   </div>
 
+  <script src="pqverify.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => PQVerify.mount(document.getElementById("pqvBrowser"), {
+      canonical: () => currentReport && currentReport.receipt && currentReport.receipt.signed_bytes_b64
+        ? Uint8Array.from(atob(currentReport.receipt.signed_bytes_b64), (c) => c.charCodeAt(0)) : null,
+      signature: () => currentReport ? currentReport.receipt : null,
+      fields: ["verdict", "risk_score", "summary_metrics.sol_outflow"],
+      empty: "Inspect a Blink first, then verify its receipt here."}));
+  </script>
   <script>
     let currentReport = null;
     let connectedPubkey = null;
