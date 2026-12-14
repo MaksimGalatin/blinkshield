@@ -37,7 +37,7 @@
       gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
+    .logo { flex-shrink: 0;
       width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, #38bdf8, #818cf8);
       display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #050a14;
@@ -118,12 +118,28 @@
     .plain-do { margin-top: 8px; font-weight: 700; }
     .lose-box { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: #7f1d1d; color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
     html.bs-big { font-size: 118%; } html.bs-big .plain-box { font-size: 21px; }
-    html.bs-light body { background: #f7f9fc !important; color: #0b1220 !important; }
-    html.bs-light .card, html.bs-light .plain-box, html.bs-light section { background: #ffffff !important; color: #0b1220 !important; border-color: #c9d3e0 !important; }
-    html.bs-light .card a, html.bs-light .small-note a { color: #1d4ed8; }
+    html.bs-light { --bg: #f4f7fb; --panel: #ffffff; --panel-2: #eef2f7; --border: rgba(15, 23, 42, 0.18); --text: #0b1220; --muted: #475569;
+      --green-bg: rgba(16, 185, 129, 0.12); --yellow-bg: rgba(245, 158, 11, 0.14); --red-bg: rgba(239, 68, 68, 0.10); --cyan: #0369a1; --purple: #6d28d9; }
+    html.bs-light body { background: var(--bg) !important; color: var(--text) !important; }
+    html.bs-light .card, html.bs-light .plain-box, html.bs-light section, html.bs-light .hero-step, html.bs-light .metric, html.bs-light .reason-item,
+    html.bs-light input, html.bs-light textarea, html.bs-light select, html.bs-light .mono-box, html.bs-light .url-input { background: var(--panel) !important; color: var(--text) !important; border-color: var(--border) !important; }
+    html.bs-light .card a, html.bs-light .small-note a, html.bs-light footer a { color: #1d4ed8; }
+    html.bs-light .critical, html.bs-light .tag.critical, html.bs-light .block, html.bs-light .high, html.bs-light button[data-scenario*="drainer"],
+    html.bs-light button[data-scenario*="hijack"], html.bs-light button[data-scenario*="clone"], html.bs-light button[data-scenario*="injection"],
+    html.bs-light button[data-scenario*="ripoff"], html.bs-light button[class*="red"], html.bs-light .btn-danger { color: #991b1b !important; }
+    html.bs-light .safe, html.bs-light .tag.safe, html.bs-light .allow, html.bs-light .step-tag[style*="10b981"], html.bs-light .btn-safe { color: #065f46 !important; }
+    html.bs-light .warning, html.bs-light .tag.warning, html.bs-light .caution, html.bs-light .step-tag { color: #92400e !important; }
+    html.bs-light #pqBadge { color: #5b21b6 !important; } html.bs-light .cg { color: #3f6212 !important; }
+    html.bs-light #extTiplinkBtn, html.bs-light #extJupBtn, html.bs-light button[id^="ext"] { color: #075985 !important; }
+    html.bs-light .info, html.bs-light .tag.info { color: #065f46 !important; }
+    html.bs-light .small-note { color: #475569 !important; opacity: 1 !important; }
+    html.bs-light a { color: #1d4ed8 !important; }
+    a, .small-note a, footer a { text-decoration: underline !important; }
     @media print { button, #historyList, .scam-tips, #walletScanOut, #langSel { display: none !important; } body { background: #fff !important; color: #000 !important; } }
     .card a, .small-note a, footer a, #pqvBrowser a { color: #93c5fd; }
-    .history li, .scam-tips li { margin: 6px 0; } .small-note { font-size: 12px; opacity: .75; }
+    .history li, .scam-tips li { margin: 6px 0; }
+    #historyList, #qrOut, #pqvBrowser, #walletScanOut, .reason-item, .mono-box { overflow-wrap: anywhere; }
+    table { display: block; overflow-x: auto; max-width: 100%; } .small-note { font-size: 12px; opacity: .75; }
     .plain-steps ol { margin: 6px 0 0 20px; padding: 0; } .plain-steps li { margin: 4px 0; } .plain-steps li.critical, .plain-steps li.high { color: #fca5a5; font-weight: 600; }
     .share-check { margin-top: 10px; cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; }
     .light-dot {
@@ -141,7 +157,8 @@
     .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .metric .v { font-size: 19px; font-weight: 700; margin-top: 4px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+    .grid-2 > *, .card { min-width: 0; }
     .section-title {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin: 0 0 12px; font-size: 15px; font-weight: 700;
@@ -366,7 +383,7 @@
     <section class="card" style="margin-top:16px">
       <div class="section-title"><span>Check my wallet (read-only)</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1;min-width:260px;padding:8px 10px">
+        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1;min-width:0;width:100%;padding:8px 10px">
         <button id="walletScanBtn" type="button">Check tokens in this wallet</button>
         <button id="walletUseConnected" type="button">Use my connected Phantom</button>
       </div>
@@ -565,6 +582,7 @@
       $("signedBox").classList.toggle("hidden", rep.verdict !== "BLOCK");
       $("signedH").textContent = T("signedH"); $("signedList").innerHTML = TL("signed").map((x) => "<li>" + esc(x) + "</li>").join("");
       saveHistory(rep);
+      setTimeout(() => document.querySelectorAll("table").forEach((tb) => { tb.tabIndex = 0; }), 0);   // таблицы прокручиваются — до них должна доставать клавиатура
       $("shareCheckBtn").classList.toggle("hidden", !($("blinkUrlInput").value || "").trim());
       $("shareCheckBtn").textContent = "Copy a link to this check";
 
