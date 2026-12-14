@@ -116,6 +116,7 @@
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
+    .card a, .small-note a, footer a, #pqvBrowser a { color: #93c5fd; }
     .history li, .scam-tips li { margin: 6px 0; } .small-note { font-size: 12px; opacity: .75; }
     .plain-steps ol { margin: 6px 0 0 20px; padding: 0; } .plain-steps li { margin: 4px 0; } .plain-steps li.critical, .plain-steps li.high { color: #fca5a5; font-weight: 600; }
     .share-check { margin-top: 10px; cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; }
@@ -234,7 +235,7 @@
       <div class="wallet-row">
         <div style="display:flex;align-items:center;gap:8px;flex:1 1 320px;">
           <span>Simulation Wallet:</span>
-          <input id="walletInput" type="text" style="padding:6px 10px;font-size:12px;max-width:390px;"
+          <input id="walletInput" aria-label="Simulation wallet address" type="text" style="padding:6px 10px;font-size:12px;max-width:390px;"
                  value="GThUX1Atko4tqhN2NaiTazWSeFWMuiUiswQrun6yK45z" />
         </div>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
