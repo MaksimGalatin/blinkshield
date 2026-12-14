@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import re
 import socket
 from dataclasses import dataclass
@@ -80,8 +81,10 @@ def _is_forbidden_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> b
     ):
         return True
     # Отдельно режем CGNAT (100.64.0.0/10) и IPv4-mapped IPv6 адреса
-    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped:
-        return _is_forbidden_ip(ip_obj.ipv4_mapped)
+    if isinstance(ip_obj, ipaddress.IPv6Address):
+        inner = ip_obj.ipv4_mapped or ip_obj.sixtofour or (ip_obj.teredo[1] if ip_obj.teredo else None)
+        if inner is not None:
+            return _is_forbidden_ip(inner)
     if isinstance(ip_obj, ipaddress.IPv4Address):
         cgnat = ipaddress.ip_network("100.64.0.0/10")
         if ip_obj in cgnat:
@@ -142,22 +145,31 @@ def safe_fetch_json(
     if json_body is not None:
         headers["Content-Type"] = "application/json"
 
+    def _read_limited(resp: httpx.Response) -> bytes:
+        buf = bytearray()
+        for chunk in resp.iter_bytes():
+            buf.extend(chunk)
+            if len(buf) > MAX_RESPONSE_BYTES:
+                raise UnsafeLinkError(f"Ответ сервера превышает лимит {MAX_RESPONSE_BYTES} байт.")
+        return bytes(buf)
+
     with httpx.Client(timeout=timeout_s, follow_redirects=False, headers=headers) as client:
         req = client.build_request(method.upper(), safe_url, json=json_body)
-        resp = client.send(req)
-        # Если сервер отдал редирект 3xx, проверяем новый Location вручную через SSRF-фильтр (не более 1 хопа)
-        if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
-            next_url = urljoin(safe_url, resp.headers["location"])
-            assert_safe_public_url(next_url)
-            resp = client.request(method.upper(), next_url, json=json_body)
-
-        raw = resp.content
-        if len(raw) > MAX_RESPONSE_BYTES:
-            raise UnsafeLinkError(f"Ответ сервера превышает лимит {MAX_RESPONSE_BYTES} байт.")
+        resp = client.send(req, stream=True)
+        try:
+            # Если сервер отдал редирект 3xx, проверяем новый Location вручную через SSRF-фильтр (не более 1 хопа)
+            if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                next_url = urljoin(safe_url, resp.headers["location"])
+                assert_safe_public_url(next_url)
+                resp.close()
+                resp = client.send(client.build_request(method.upper(), next_url, json=json_body), stream=True)
+            raw = _read_limited(resp)
+        finally:
+            resp.close()
         if not raw:
             return resp.status_code, {}
         try:
-            data = resp.json()
+            data = json.loads(raw)
         except Exception as exc:
             raise ValueError(f"Endpoint вернул невалидный JSON (HTTP {resp.status_code}).") from exc
         if not isinstance(data, dict):

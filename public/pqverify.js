@@ -52,6 +52,14 @@
           if (!data || !sig) throw new Error(opt.empty || "nothing to verify yet");
           const s = sig.signature || sig.receipt || sig;
           const steps = await check(data, s, flip);
+          if (opt.pinned) {   // подпись верна — но тем ли ключом? Сверяем с ключами, опубликованными в репозитории проекта
+            let same = false, note = opt.pinnedLabel || opt.pinned;
+            try {
+              const pin = typeof opt.pinned === "function" ? await opt.pinned() : await fetch(opt.pinned, {cache: "no-store"}).then((r) => r.json());
+              same = pin.ed25519_public === s.ed25519_public && (!pin.pq_public_b64 || pin.pq_public_b64 === s.pq_public_b64);
+            } catch (e) { same = "published keys could not be loaded"; }
+            steps.push(["Signed with the project's published keys, not with someone else's key pair", same, note]);
+          }
           const all = steps.every((x) => x[1] === true);
           let h = '<p class="pqv-verdict ' + (all ? "ok" : "bad") + '">' + (all ? "✔ VALID — both signatures verify" : "✘ REJECTED — the file is accepted only if every signature verifies") + "</p><ul>";
           for (const [name, ok, note] of steps) h += "<li>" + (ok === true ? "✔ " : "✘ ") + esc(name) + ' <span class="pqv-note">' + esc(ok === true || ok === false ? note : ok) + "</span></li>";

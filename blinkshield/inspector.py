@@ -2,6 +2,8 @@
 """Ядро инспектора BlinkShield: проверка Action-полей, декодирование Solana tx, CoinGecko-истина и PQ-квитанция."""
 from __future__ import annotations
 
+import os
+
 import re
 from datetime import datetime, timezone
 from typing import Any
@@ -394,6 +396,15 @@ def inspect_demo_scenario(
     )
 
 
+def _own_hosts(self_host: str | None) -> set[str]:
+    """Свои домены, чьи демо-сценарии разбираются без сети. Заголовок Host присылает клиент, поэтому
+    ему верим только для локального запуска; боевые домены заданы явно (BLINKSHIELD_OWN_HOSTS)."""
+    own = {h.strip().lower() for h in os.environ.get("BLINKSHIELD_OWN_HOSTS", "blinkshield.vercel.app").split(",") if h.strip()}
+    if self_host and self_host.lower() in ("127.0.0.1", "localhost"):
+        own.add(self_host.lower())
+    return own
+
+
 def inspect_blink_url(
     raw_url: str,
     *,
@@ -414,7 +425,7 @@ def inspect_blink_url(
     parsed = urlparse(target.action_url)
     if parsed.path.startswith("/api/actions/"):
         slug = parsed.path.split("/api/actions/", 1)[1].strip("/")
-        if slug in ACTION_SCENARIOS and (self_host and target.host == self_host.lower()):
+        if slug in ACTION_SCENARIOS and target.host in _own_hosts(self_host):
             return inspect_demo_scenario(
                 slug,
                 wallet_address=acct,
