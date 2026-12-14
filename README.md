@@ -13,6 +13,8 @@ MIT License.
 
 ## What BlinkShield Does for Everyday Users
 
+**Made for someone new to crypto.** Every verdict ends with an **In plain words** box: one or two sentences without jargon and one thing to do. For the fake airdrop it says: *"Do not sign. Signing would send 1.5 SOL (about $85) out of your wallet, and the link does not say so."* and *"Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds."* The text is built in the page from the same report (outflow, CoinGecko price, reason categories); nothing is guessed.
+
 Paste any **Solana Blink / Action URL** (`https://...`, `solana-action:...`, `https://dial.to/?action=...`) or a **raw unsigned base64 Solana transaction**:
 
 1. **SSRF & Link Guard (`link_guard.py`):** Unwraps `dial.to` and `solana-action:` links, enforces public `HTTPS`, blocks loopback/private/link-local targets (`127.0.0.1`, `169.254.169.254`, `10.x.x.x`), and caps responses at `256 KB`.

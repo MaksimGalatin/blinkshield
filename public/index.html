@@ -111,6 +111,9 @@
     .verdict-banner.GREEN { background: var(--green-bg); border-color: var(--green); }
     .verdict-banner.YELLOW { background: var(--yellow-bg); border-color: var(--yellow); }
     .verdict-banner.RED { background: var(--red-bg); border-color: var(--red); }
+    .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
+    .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .plain-do { margin-top: 8px; font-weight: 700; }
     .light-dot {
       width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
       font-weight: 800; font-size: 13px; color: #050a14; flex-shrink: 0;
@@ -274,6 +277,11 @@
           <button id="walletGateBtn" type="button" disabled>Blocked by BlinkShield</button>
         </div>
       </div>
+      <div id="plainBox" class="plain-box" role="status" aria-live="polite">
+        <div class="plain-h">In plain words</div>
+        <div id="plainText"></div>
+        <div id="plainDo" class="plain-do"></div>
+      </div>
 
       <div class="metrics-grid" id="metricsGrid"></div>
 
@@ -408,12 +416,44 @@
       }
     }
 
+
+    function plainWords(rep) {
+      const m = rep.summary_metrics || {};
+      const cats = new Set((rep.reasons || []).map((r) => r.category));
+      const sol = Number(m.sol_outflow || 0), usd = m.sol_outflow_usd;
+      const money = sol > 0 ? `${sol} SOL${usd != null ? " (about $" + Number(usd).toFixed(2) + ")" : ""}` : "";
+      const why = [];
+      if (cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow"))
+        why.push(money ? `Signing would send ${money} out of your wallet, and the link does not say so.` : "Signing would move funds out of your wallet that the link does not mention.");
+      if (cats.has("token_clone_or_homoglyph")) why.push("The token pretends to be a well-known coin, but it is a different, fake one.");
+      if (cats.has("authority_hijack") || cats.has("account_owner_hijack")) why.push("Signing would give a stranger control over your tokens.");
+      if (cats.has("token_delegate_approval")) why.push("Signing would let someone else spend your tokens later, without asking you again.");
+      if (cats.has("close_account_rent_drain")) why.push("Signing would close your token accounts and send the deposit back to someone else.");
+      if (cats.has("prompt_injection_or_obfuscation")) why.push("The link hides instructions in its text, written to trick apps and AI assistants.");
+      if (cats.has("coingecko_rate_or_listing_mismatch") || cats.has("unlisted_token_for_sol") || cats.has("thin_unlisted_pool"))
+        why.push("The price or token it offers does not match the real market on CoinGecko.");
+      if (cats.has("unverified_program")) why.push("It calls a program that is not on the list of well-known Solana programs.");
+      if (rep.verdict === "ALLOW") {
+        $("plainText").textContent = money ? `Looks safe. Signing sends ${money}, which matches what the link says. Nothing hidden was found.`
+                                           : "Looks safe. Nothing hidden was found in this link or in what it asks you to sign.";
+        $("plainDo").textContent = "You can open it in your wallet. Your wallet will still ask you to confirm.";
+      } else if (rep.verdict === "CAUTION") {
+        $("plainText").textContent = (why.length ? why.join(" ") : "Something about this link is unusual.") + " It is not clearly a scam, but it is not clearly safe either.";
+        $("plainDo").textContent = "Only continue if you know and trust who sent you this link.";
+      } else {
+        const outflowSaid = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow");
+        if (money && !outflowSaid) why.push(`Signing would cost you ${money}.`);
+        $("plainText").textContent = "Do not sign. " + (why.length ? why.join(" ") : "This link asks for more than it shows.");
+        $("plainDo").textContent = "Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds.";
+      }
+    }
     function renderReport(rep) {
       $("resultArea").classList.remove("hidden");
       const banner = $("verdictBanner");
       banner.className = `verdict-banner ${rep.traffic_light}`;
       $("lightDot").textContent = rep.traffic_light;
       $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
+      plainWords(rep);
 
       if (rep.verdict === "ALLOW") {
         $("verdictTitle").textContent = "ALLOW — Safe to Review in Wallet";
