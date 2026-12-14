@@ -520,6 +520,20 @@ def inspect_blink_url(
     target = unwrap_blink_url(raw_url)
     acct = (wallet_address or DEFAULT_DEMO_USER).strip()
     Pubkey.from_string(acct)
+    # поддельный домен известного проекта: блокируем сразу, не обращаясь к нему по сети
+    from .typosquat import lookalike
+    lk = lookalike(target.action_url)
+    if lk:
+        report = {"schema": "blinkshield.report.v1", "inspected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "source_url": target.action_url, "wallet_address": acct, "verdict": "BLOCK", "traffic_light": "RED", "risk_score": 95,
+                  "reasons": [{"severity": "critical", "category": "lookalike_domain",
+                               "message": f"The link's site {lk['domain']} imitates {lk['looks_like']}: a phishing look-alike. It was not contacted."}],
+                  "summary_metrics": {"sol_outflow": 0, "sol_outflow_usd": None, "sol_price_usd": None, "instruction_count": 0,
+                                      "text_findings_count": 0, "clones_detected": 0},
+                  "action_preview": {}, "text_security": {}, "transaction_analysis": {"instructions": [], "token_mints": []},
+                  "coingecko_truth": {"data_attribution": DATA_ATTRIBUTION}, "data_attribution": DATA_ATTRIBUTION}
+        report["receipt"] = sign_report(report)
+        return report
 
     # Всегда сначала прогоняем SSRF-фильтр (блокирует 127.0.0.1, localhost, приватные IP), даже для /api/actions/*
     assert_safe_public_url(target.action_url)

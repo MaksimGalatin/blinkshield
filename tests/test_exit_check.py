@@ -55,3 +55,10 @@ def test_known_project_domain_is_noted():
     r = rep(); r["source_url"] = "https://worker.jup.ag/blinks/swap/SOL-USDC"
     I._exit_check(r, {}, False)
     assert any(x["category"] == "known_project_domain" for x in r["reasons"]) and r["verdict"] == "ALLOW"
+
+
+def test_lookalike_blink_is_blocked_without_contacting_it(monkeypatch):
+    import blinkshield.link_guard as LG
+    monkeypatch.setattr(LG, "safe_fetch_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not fetch")))
+    r = I.inspect_blink_url("https://jup-ag.com/api/actions/swap", allow_network=True, simulate=False)
+    assert r["verdict"] == "BLOCK" and r["reasons"][0]["category"] == "lookalike_domain" and r["receipt"]["sha256"]
