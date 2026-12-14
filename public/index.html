@@ -402,7 +402,7 @@
     <section class="card" style="margin-top:16px">
       <div class="section-title"><span>Check my wallet (read-only)</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1;min-width:0;width:100%;padding:8px 10px">
+        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1 1 220px;min-width:0;width:100%;padding:8px 10px">
         <button id="walletScanBtn" type="button">Check tokens in this wallet</button>
         <button id="walletUseConnected" type="button">Use my connected Phantom</button>
       </div>
@@ -915,7 +915,10 @@
     const lite = document.createElement("button"); lite.type = "button"; lite.textContent = "☀"; lite.setAttribute("aria-label", "Light theme");
     [big, lite].forEach((b) => { b.style.cssText = "margin-left:6px;padding:6px 10px;border-radius:8px"; (document.querySelector("header") || document.body).appendChild(b); });
     const applyPrefs = () => { document.documentElement.classList.toggle("bs-big", localStorage.getItem("bs_big") === "1");
-                               document.documentElement.classList.toggle("bs-light", localStorage.getItem("bs_light") === "1"); };
+                               document.documentElement.classList.toggle("bs-light", localStorage.getItem("bs_light") === "1");
+                               const isLight = localStorage.getItem("bs_light") === "1";
+                               lite.textContent = isLight ? "☾" : "☀"; lite.setAttribute("aria-label", isLight ? "Dark theme" : "Light theme");
+                               lite.setAttribute("aria-pressed", String(isLight)); big.setAttribute("aria-pressed", String(localStorage.getItem("bs_big") === "1")); };
     big.onclick = () => { localStorage.setItem("bs_big", localStorage.getItem("bs_big") === "1" ? "0" : "1"); applyPrefs(); };
     lite.onclick = () => { localStorage.setItem("bs_light", localStorage.getItem("bs_light") === "1" ? "0" : "1"); applyPrefs(); };
     applyPrefs();
