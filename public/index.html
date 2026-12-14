@@ -92,6 +92,18 @@
     .sc-btn.block { border-color: rgba(239,68,68,0.4); color: #fecaca; }
     .sc-btn.ext { border-color: rgba(56,189,248,0.45); color: #bae6fd; }
 
+    .hero-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hero-step {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 15px; font-size: 13px;
+    }
+    .hero-step .step-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; margin-bottom: 5px;
+    }
     .verdict-banner {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px; border-radius: 16px; padding: 20px; border: 2px solid var(--border); margin-bottom: 16px;
@@ -169,6 +181,21 @@
         <button id="connectWalletBtn" type="button">Connect Phantom / Solflare</button>
       </div>
     </header>
+
+    <section class="hero-strip" aria-label="How BlinkShield protects consumers in 3 seconds">
+      <div class="hero-step">
+        <span class="step-tag" style="color:var(--yellow);">1. What a User Sees</span>
+        <div>A shiny post or Blink card claiming <em>&ldquo;Claim 500 USDC Free&rdquo;</em> or a harmless SOL swap before wallet confirmation.</div>
+      </div>
+      <div class="hero-step">
+        <span class="step-tag" style="color:var(--cyan);">2. What BlinkShield Checks Live</span>
+        <div>Unwraps <code>actions.json</code>, catches Cyrillic <code>USDС</code> clones via <strong>CoinGecko</strong>, decodes <code>solders</code> bytecode &amp; simulates on Mainnet.</div>
+      </div>
+      <div class="hero-step">
+        <span class="step-tag" style="color:var(--green);">3. Pre-Sign Consumer Shield</span>
+        <div><strong>RED</strong> freezes wallet signing immediately; <strong>GREEN</strong> unlocks safely with a tamper-evident <code>Ed25519 + ML-DSA-87</code> receipt.</div>
+      </div>
+    </section>
 
     <section class="card">
       <div class="tabs">
