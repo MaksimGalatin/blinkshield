@@ -355,6 +355,12 @@
     </section>
 
     <section class="card" style="margin-top:16px">
+      <div class="section-title"><span>Check a QR code (Solana Pay or Blink)</span></div>
+      <label for="qrFile" class="small-note">Take a photo of the QR code or pick a screenshot. It is read in your browser; only the link inside is checked.</label><br>
+      <input id="qrFile" type="file" accept="image/*" capture="environment" aria-label="Photo of a QR code">
+      <div id="qrOut" class="small-note" aria-live="polite"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
       <div class="section-title"><span>Check my wallet (read-only)</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1;min-width:260px;padding:8px 10px">
@@ -794,6 +800,23 @@
     ls.onchange = () => { BS_LANG = ls.value; localStorage.setItem("bs_lang", ls.value); applyLang(); };
     (document.querySelector("header") || document.body).appendChild(ls);
     applyLang();
+    // QR с фото: jsQR читает картинку в браузере; ссылку solana:https://… (запрос транзакции Solana Pay) или Blink проверяем как обычно
+    $("qrFile").addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      $("qrOut").textContent = "Reading the QR code…";
+      try {
+        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+        const img = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
+        const code = jsQR(d.data, d.width, d.height);
+        if (!code) { $("qrOut").textContent = "No QR code found in this picture."; return; }
+        let link = code.data.trim();
+        if (/^solana:/i.test(link)) { const rest = decodeURIComponent(link.slice(7)); if (/^https:/i.test(rest)) link = rest; }   // запрос транзакции Solana Pay (адрес закодирован)
+        if (/^solana:[1-9A-HJ-NP-Za-km-z]{32,44}/.test(link)) { $("qrOut").textContent = "This QR is a plain payment request to " + link.slice(7, 51) + " — check the amount and recipient in your wallet."; return; }
+        if (!/^(https:\/\/|solana-action:)/i.test(link)) { $("qrOut").textContent = "The QR contains: " + link.slice(0, 120) + " — not a Solana link."; return; }
+        $("qrOut").textContent = "Found: " + link.slice(0, 120); $("blinkUrlInput").value = link; runInspection({ url: link });
+      } catch (e) { $("qrOut").textContent = "Could not read the picture: " + e.message; }
+    });
     // «Объясни ещё проще»: одна бытовая аналогия на главную причину вердикта
     $("eliBtn").addEventListener("click", () => {
       if (!currentReport) return;
