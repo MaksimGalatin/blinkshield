@@ -1,5 +1,7 @@
 # BlinkShield — Pre-Sign Firewall for Solana Blinks & Actions
 
+[![tests](https://github.com/MaksimGalatin/blinkshield/actions/workflows/tests.yml/badge.svg)](https://github.com/MaksimGalatin/blinkshield/actions/workflows/tests.yml)
+
 > Anyone can wrap a malicious Solana transaction inside a friendly **Blink / Action** card:  
 > *"Claim 500 USDC Free Reward"* on the cover, while the raw bytes drain `1.5 SOL`, hijack your `SetAuthority`, spoof `USDC` with Cyrillic `USDС`, or hide prompt injections in Unicode Tags.  
 > **BlinkShield** inspects the Action, decodes the raw Solana bytecode, simulates balance changes on Mainnet RPC, verifies every price and mint against **CoinGecko**, blocks dangerous signing, and signs every verdict with **Ed25519 + ML-DSA-87 (FIPS 204)**.
@@ -67,7 +69,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 31 unit and end-to-end tests
+# 1. Run all 37 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
@@ -86,7 +88,7 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `31 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+- **`pytest -v`:** `37 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
 
 ## Live External Blink Sweep (14 Dec 2026)
 
