@@ -485,6 +485,7 @@
       } else {
         const outflowSaid = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow");
         if (cats.has("cannot_sell_back")) why.push(T("wExit"));
+        if (cats.has("brand_new_token")) why.push(T("wNew"));
         if (money && !outflowSaid) why.push(T("wCost", {money}));
         $("plainText").textContent = T("doNotSign") + " " + (why.length ? why.join(" ") : T("blockDefault"));
         $("plainDo").textContent = T("doBlock");

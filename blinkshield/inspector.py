@@ -84,6 +84,19 @@ def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]],
         out.append({"mint": m, "checked": True, "routable": got is not None, "loss_pct": loss})
     report["exit_check"] = out
     rs = report.setdefault("reasons", [])
+    from datetime import datetime as _dt, timezone as _tz
+    for m in mints[:3]:
+        created = (market_facts.get(m) or {}).get("first_pool_created")
+        if created:
+            try:
+                hours = (_dt.now(_tz.utc) - _dt.fromisoformat(created.replace("Z", "+00:00"))).total_seconds() / 3600
+            except ValueError:
+                continue
+            if hours < 24:
+                rs.append({"severity": "warning", "category": "brand_new_token",
+                           "message": f"This token's first market appeared {hours:.0f} hours ago: most new tokens lose their liquidity within a day."})
+                if report["verdict"] == "ALLOW":
+                    report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
     for x in out:
         if x.get("checked") and not x.get("routable"):
             rs.append({"severity": "warning", "category": "cannot_sell_back",

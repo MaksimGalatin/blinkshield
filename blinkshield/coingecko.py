@@ -158,6 +158,7 @@ class TokenMarketFact:
     volume_24h_usd: float | None = None
     pool_reserve_usd: float | None = None
     top_pool_dex: str | None = None
+    first_pool_created: str | None = None   # самый ранний пул на GeckoTerminal: возраст токена
     source: str = "coingecko"
     data_attribution: str = DATA_ATTRIBUTION
     error: str | None = None
@@ -309,6 +310,12 @@ def fetch_solana_token_fact(mint: str, *, allow_network: bool = True, timeout_s:
                 fact.pool_reserve_usd = _safe_float(attrs.get("total_reserve_in_usd"))
                 if not fact.listed_on_coingecko:
                     fact.source = "geckoterminal_onchain"
+                    # возраст нелистингованного токена: самый ранний пул (свежий токен — частая приманка)
+                    gp = client.get(f"{GECKOTERMINAL_BASE}/networks/solana/tokens/{gt_mint}/pools?page=1")
+                    if gp.status_code == 200:
+                        ts = sorted(str(((x.get("attributes") or {}).get("pool_created_at")) or "") for x in (gp.json().get("data") or []))
+                        ts = [x for x in ts if x]
+                        fact.first_pool_created = ts[0] if ts else None
     except Exception as exc:
         fact.error = f"{type(exc).__name__}: {exc}"
 

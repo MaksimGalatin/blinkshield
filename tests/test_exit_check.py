@@ -24,3 +24,11 @@ def test_selling_for_a_third_is_blocked(monkeypatch):
 def test_offline_is_skipped():
     r = rep(); I._exit_check(r, {}, False)
     assert "exit_check" not in r and r["verdict"] == "ALLOW"
+
+
+def test_brand_new_token_is_a_caution(monkeypatch):
+    import datetime as dt
+    monkeypatch.setattr("blinkshield.link_guard.safe_fetch_json", lambda *a, **k: (200, {"outAmount": str(int(0.33 * 1e9))}))
+    fresh = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    r = rep(); I._exit_check(r, {"Tok1": {"price_usd": 0.5, "first_pool_created": fresh}}, True)
+    assert r["verdict"] == "CAUTION" and any(x["category"] == "brand_new_token" for x in r["reasons"])
