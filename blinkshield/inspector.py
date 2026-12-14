@@ -1,0 +1,568 @@
+# SPDX-License-Identifier: MIT
+"""Ядро инспектора BlinkShield: проверка Action-полей, декодирование Solana tx, CoinGecko-истина и PQ-квитанция."""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from typing import Any
+from urllib.parse import urljoin, urlparse
+
+from solders.pubkey import Pubkey
+
+from .coingecko import (
+    CANONICAL_SOLANA_TOKENS,
+    DATA_ATTRIBUTION,
+    TokenMarketFact,
+    detect_token_clone,
+    evaluate_offered_rate,
+    fetch_sol_price_usd,
+    fetch_solana_token_fact,
+)
+from .demos import ACTION_SCENARIOS, DEFAULT_DEMO_USER, get_action_metadata, post_action_transaction
+from .link_guard import assert_safe_public_url, safe_fetch_json, unwrap_blink_url
+from .proof import sign_report
+from .sanitizer import scan_action_texts
+from .solana_tx import decode_solana_transaction, simulate_solana_transaction
+
+# Регулярное выражение для поиска заявленных тикеров рядом с цифрами (например "500 USDC", "185 USDС")
+CLAIMED_TOKEN_RE = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*([A-Za-zА-Яа-яЁё0-9$]{2,12})\b")
+PROMISE_FREE_RE = re.compile(
+    r"\b(free|airdrop|claim|reward|bonus|zero\s*cost|gasless|бесплатно|аирдроп|подарок|без\s+комиссии)\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_claimed_tokens(text_blob: str) -> list[tuple[float, str]]:
+    """Вытаскивает пары (сумма, тикер) из текста заголовка/описания/кнопки Blink."""
+    found: list[tuple[float, str]] = []
+    skip_words = {"SOLANA", "DAYS", "MINUTES", "HOURS", "TX", "STEP", "V2", "FEE"}
+    for num_str, sym in CLAIMED_TOKEN_RE.findall(text_blob or ""):
+        clean_sym = sym.strip("$")
+        if clean_sym.upper() in skip_words or clean_sym.isdigit():
+            continue
+        try:
+            amt = float(num_str.replace(",", "."))
+        except ValueError:
+            continue
+        found.append((amt, clean_sym))
+    return found
+
+
+def _build_reasons_and_verdict(
+    *,
+    action_fields: dict[str, str],
+    text_scan_dict: dict[str, Any],
+    tx_info: dict[str, Any],
+    clones: list[dict[str, Any]],
+    market_facts: dict[str, dict[str, Any]],
+    rate_check: dict[str, Any] | None,
+) -> tuple[str, str, int, list[dict[str, str]]]:
+    """Сводит все проверки в единый понятный светофор: GREEN/ALLOW, YELLOW/CAUTION, RED/BLOCK."""
+    risk_score = 0
+    reasons: list[dict[str, str]] = []
+
+    # 1. Скрытые промпт-инъекции или невидимые теги в тексте/Memo
+    for f in text_scan_dict.get("findings") or []:
+        sev = f["severity"]
+        risk_score += 75 if sev == "critical" else (55 if sev == "high" else 25)
+        reasons.append(
+            {
+                "severity": sev,
+                "category": "prompt_injection_or_obfuscation",
+                "message": f"Hidden instruction / obfuscation in '{f['field']}': {f['matched']}",
+            }
+        )
+
+    # 2. Критические инструкции Solana (SetAuthority, Approve, Assign, крупный перевод)
+    for ix in tx_info.get("instructions") or []:
+        kind = ix.get("kind")
+        if kind == "token_set_authority":
+            risk_score += 90
+            reasons.append(
+                {
+                    "severity": "critical",
+                    "category": "authority_hijack",
+                    "message": ix["summary"],
+                }
+            )
+        elif kind == "system_assign":
+            risk_score += 90
+            reasons.append(
+                {
+                    "severity": "critical",
+                    "category": "account_owner_hijack",
+                    "message": ix["summary"],
+                }
+            )
+        elif kind == "token_approve_delegate":
+            unlimited = bool((ix.get("details") or {}).get("unlimited_like"))
+            risk_score += 70 if unlimited else 35
+            reasons.append(
+                {
+                    "severity": "critical" if unlimited else "caution",
+                    "category": "token_delegate_approval",
+                    "message": ix["summary"],
+                }
+            )
+        elif kind == "token_close_account":
+            risk_score += 30
+            reasons.append(
+                {
+                    "severity": "caution",
+                    "category": "close_account_rent_drain",
+                    "message": ix["summary"],
+                }
+            )
+        elif ix.get("risk_level") == "caution" and kind == "external_program_call":
+            risk_score += 25
+            reasons.append(
+                {
+                    "severity": "caution",
+                    "category": "unverified_program",
+                    "message": ix["summary"],
+                }
+            )
+
+    # 3. Несоответствие обещания "бесплатно / аирдроп / верификация" и реального вывода SOL
+    full_text = " ".join(v for v in action_fields.values() if v)
+    sol_outflows = tx_info.get("sol_outflows") or []
+    total_sol_out = sum(float(x.get("sol") or 0.0) for x in sol_outflows)
+    promises_free = bool(PROMISE_FREE_RE.search(full_text))
+
+    if promises_free and total_sol_out > 0.005:
+        risk_score += 85
+        reasons.append(
+            {
+                "severity": "critical",
+                "category": "bait_and_switch_drainer",
+                "message": (
+                    f"Deceptive Blink: text promises a free/claimable reward, "
+                    f"but raw bytecode transfers {total_sol_out:.4f} SOL out of your wallet."
+                ),
+            }
+        )
+    elif total_sol_out >= 0.25 and not rate_check:
+        risk_score += 65
+        reasons.append(
+            {
+                "severity": "critical",
+                "category": "large_unexplained_sol_outflow",
+                "message": f"Transaction sends {total_sol_out:.4f} SOL to external address with no verifiable asset return.",
+            }
+        )
+
+    # 4. Токены-клоны и омоглифы против эталона CoinGecko
+    for cl in clones:
+        if cl.get("is_clone"):
+            risk_score += 85
+            reasons.append(
+                {
+                    "severity": "critical",
+                    "category": "token_clone_or_homoglyph",
+                    "message": cl.get("reason") or "Token impersonation detected against CoinGecko catalog.",
+                }
+            )
+
+    # 5. Рыночный курс и листинг по данным CoinGecko
+    if rate_check and rate_check.get("anomalous"):
+        risk_score += 70
+        reasons.append(
+            {
+                "severity": "critical",
+                "category": "coingecko_rate_or_listing_mismatch",
+                "message": rate_check.get("reason") or "Anomalous swap value vs CoinGecko.",
+            }
+        )
+
+    for mint, mf in market_facts.items():
+        if mint == CANONICAL_SOLANA_TOKENS["SOL"]["mint"]:
+            continue
+        if not mf.get("listed_on_coingecko"):
+            reserve = mf.get("pool_reserve_usd")
+            if reserve is not None and reserve < 5000.0:
+                risk_score += 45
+                reasons.append(
+                    {
+                        "severity": "high",
+                        "category": "thin_unlisted_pool",
+                        "message": f"Mint {mint[:10]}... is NOT listed on CoinGecko and pool reserve is only ${reserve:,.2f}.",
+                    }
+                )
+            elif total_sol_out >= 0.2:
+                risk_score += 40
+                reasons.append(
+                    {
+                        "severity": "high",
+                        "category": "unlisted_token_for_sol",
+                        "message": f"Mint {mint[:10]}... has no CoinGecko listing while sending {total_sol_out:.4f} SOL.",
+                    }
+                )
+
+    risk_score = min(100, risk_score)
+    if risk_score >= 60 or any(r["severity"] == "critical" for r in reasons):
+        verdict, light = "BLOCK", "RED"
+    elif risk_score >= 25 or any(r["severity"] in ("high", "caution") for r in reasons):
+        verdict, light = "CAUTION", "YELLOW"
+    else:
+        verdict, light = "ALLOW", "GREEN"
+        if not reasons:
+            sol_txt = f" ({total_sol_out:.4f} SOL)" if total_sol_out > 0 else ""
+            reasons.append(
+                {
+                    "severity": "info",
+                    "category": "verified_clean",
+                    "message": f"No dangerous instructions, no prompt injections, and all token facts match CoinGecko{sol_txt}.",
+                }
+            )
+
+    return verdict, light, risk_score, reasons
+
+
+def inspect_action_bundle(
+    *,
+    source_url: str,
+    action_json: dict[str, Any],
+    tx_base64: str,
+    wallet_address: str = DEFAULT_DEMO_USER,
+    post_message: str | None = None,
+    offered_meta: dict[str, Any] | None = None,
+    simulate: bool = True,
+    allow_network: bool = True,
+    rpc_url: str | None = None,
+) -> dict[str, Any]:
+    """Выполняет полный разбор уже полученного Action JSON + транзакции base64 и подписывает отчёт."""
+    # 1. Декодируем байт-код транзакции Solana
+    tx_obj = decode_solana_transaction(tx_base64)
+    tx_dict = tx_obj.to_dict()
+
+    # 2. При необходимости выполняем реальную симуляцию без подписи на Solana RPC
+    if simulate and allow_network:
+        tx_dict["simulation"] = simulate_solana_transaction(tx_base64, tx_obj.account_keys, rpc_url=rpc_url)
+    else:
+        tx_dict["simulation"] = {"executed": False, "skipped": True}
+
+    # 3. Собираем все текстовые поля Action + ончейн Memo и прогоняем санитайзер инъекций
+    action_fields: dict[str, str] = {
+        "title": str(action_json.get("title") or ""),
+        "label": str(action_json.get("label") or ""),
+        "description": str(action_json.get("description") or ""),
+    }
+    if post_message:
+        action_fields["post_message"] = str(post_message)
+
+    links = (action_json.get("links") or {}).get("actions") or []
+    for i, item in enumerate(links):
+        if isinstance(item, dict) and item.get("label"):
+            action_fields[f"button[{i}].label"] = str(item["label"])
+        for j, p in enumerate((item.get("parameters") or []) if isinstance(item, dict) else []):
+            if isinstance(p, dict) and p.get("label"):
+                action_fields[f"button[{i}].param[{j}]"] = str(p["label"])
+
+    for i, memo_txt in enumerate(tx_obj.memos):
+        action_fields[f"tx.memo[{i}]"] = memo_txt
+
+    text_scan = scan_action_texts(action_fields).to_dict()
+
+    # 4. Проверяем символы токенов на омоглифы / клоны и тянем факты CoinGecko
+    clones: list[dict[str, Any]] = []
+    market_facts: dict[str, dict[str, Any]] = {}
+
+    # Запрашиваем цену SOL как базовую единицу оценки
+    sol_mint = CANONICAL_SOLANA_TOKENS["SOL"]["mint"]
+    sol_fact = fetch_solana_token_fact(sol_mint, allow_network=allow_network)
+    market_facts[sol_mint] = sol_fact.to_dict()
+
+    for m in tx_obj.token_mints:
+        if m not in market_facts:
+            market_facts[m] = fetch_solana_token_fact(m, allow_network=allow_network).to_dict()
+
+    # Проверяем явно заявленные символы из сценария или из текста Blink
+    meta = offered_meta or {}
+    if meta.get("offered_receive_symbol") or meta.get("offered_receive_mint"):
+        sym = str(meta.get("offered_receive_symbol") or "")
+        rmint = meta.get("offered_receive_mint")
+        if rmint and rmint not in market_facts:
+            market_facts[rmint] = fetch_solana_token_fact(rmint, allow_network=allow_network).to_dict()
+        cd = detect_token_clone(sym, rmint)
+        if cd.is_clone or cd.canonical_symbol:
+            clones.append(cd.to_dict())
+
+    combined_text = " ".join(filter(None, [action_fields.get("title"), action_fields.get("label"), action_fields.get("description")]))
+    seen_syms: set[str] = {str(meta.get("offered_receive_symbol") or "")}
+    for _, sym in _extract_claimed_tokens(combined_text):
+        if sym in seen_syms:
+            continue
+        seen_syms.add(sym)
+        matched_mint = tx_obj.token_mints[0] if len(tx_obj.token_mints) == 1 else None
+        cd = detect_token_clone(sym, matched_mint)
+        if cd.is_clone:
+            clones.append(cd.to_dict())
+
+    # 5. Сверяем курс обмена / перевода с эталоном CoinGecko
+    rate_check: dict[str, Any] | None = None
+    pay_amt = float(meta.get("offered_pay_amount") or 0.0)
+    if pay_amt <= 0:
+        pay_amt = sum(float(x.get("sol") or 0.0) for x in tx_obj.sol_outflows)
+    recv_mint = meta.get("offered_receive_mint")
+    recv_amt = meta.get("offered_receive_amount")
+    if pay_amt > 0 and recv_mint:
+        recv_fact_dict = market_facts.get(recv_mint)
+        recv_fact = TokenMarketFact(**{k: v for k, v in recv_fact_dict.items()}) if recv_fact_dict else None
+        rate_check = evaluate_offered_rate(
+            pay_amount=pay_amt,
+            pay_mint_fact=sol_fact,
+            receive_amount=float(recv_amt) if recv_amt is not None else None,
+            receive_mint_fact=recv_fact,
+        )
+
+    # 6. Выносим вердикт светофора и собираем подписанный отчёт
+    verdict, traffic_light, risk_score, reasons = _build_reasons_and_verdict(
+        action_fields=action_fields,
+        text_scan_dict=text_scan,
+        tx_info=tx_dict,
+        clones=clones,
+        market_facts=market_facts,
+        rate_check=rate_check,
+    )
+
+    sol_out_total = round(sum(float(x.get("sol") or 0.0) for x in tx_obj.sol_outflows), 9)
+    sol_usd = round(sol_out_total * sol_fact.price_usd, 2) if (sol_fact.price_usd and sol_out_total > 0) else None
+
+    report: dict[str, Any] = {
+        "schema": "blinkshield.report.v1",
+        "inspected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source_url": source_url,
+        "wallet_address": wallet_address,
+        "verdict": verdict,
+        "traffic_light": traffic_light,
+        "risk_score": risk_score,
+        "reasons": reasons,
+        "summary_metrics": {
+            "sol_outflow": sol_out_total,
+            "sol_outflow_usd": sol_usd,
+            "sol_price_usd": sol_fact.price_usd,
+            "instruction_count": len(tx_obj.instructions),
+            "text_findings_count": len(text_scan["findings"]),
+            "clones_detected": sum(1 for c in clones if c.get("is_clone")),
+        },
+        "action_preview": {
+            "safe_title": text_scan["sanitized_fields"].get("title", action_fields.get("title", "")),
+            "safe_label": text_scan["sanitized_fields"].get("label", action_fields.get("label", "")),
+            "safe_description": text_scan["sanitized_fields"].get("description", action_fields.get("description", "")),
+            "icon": action_json.get("icon"),
+        },
+        "text_security": text_scan,
+        "transaction_analysis": tx_dict,
+        "coingecko_truth": {
+            "sol_price_usd": sol_fact.price_usd,
+            "rate_evaluation": rate_check,
+            "clones": clones,
+            "tokens": market_facts,
+            "data_attribution": DATA_ATTRIBUTION,
+        },
+        "data_attribution": DATA_ATTRIBUTION,
+    }
+    report["receipt"] = sign_report(report)
+    return report
+
+
+def inspect_demo_scenario(
+    slug: str,
+    *,
+    wallet_address: str = DEFAULT_DEMO_USER,
+    simulate: bool = True,
+    allow_network: bool = True,
+    source_url: str | None = None,
+) -> dict[str, Any]:
+    """Инспектирует один из встроенных живых сценариев Blink через реальные транзакции solders."""
+    if slug not in ACTION_SCENARIOS:
+        raise ValueError(f"Неизвестный сценарий '{slug}'. Доступные: {', '.join(ACTION_SCENARIOS)}")
+    sc = ACTION_SCENARIOS[slug]
+    acct = (wallet_address or DEFAULT_DEMO_USER).strip()
+    Pubkey.from_string(acct)
+    action_json = get_action_metadata(slug)
+    post_res = post_action_transaction(slug, acct)
+    return inspect_action_bundle(
+        source_url=source_url or f"https://blinkshield.local/api/actions/{slug}",
+        action_json=action_json,
+        tx_base64=post_res["transaction"],
+        wallet_address=acct,
+        post_message=post_res.get("message"),
+        offered_meta=sc,
+        simulate=simulate,
+        allow_network=allow_network,
+    )
+
+
+def inspect_blink_url(
+    raw_url: str,
+    *,
+    wallet_address: str = DEFAULT_DEMO_USER,
+    simulate: bool = True,
+    allow_network: bool = True,
+    self_host: str | None = None,
+) -> dict[str, Any]:
+    """Принимает любую внешнюю ссылку Blink/Action, достаёт Action GET/POST и проводит полную проверку."""
+    target = unwrap_blink_url(raw_url)
+    acct = (wallet_address or DEFAULT_DEMO_USER).strip()
+    Pubkey.from_string(acct)
+
+    # Всегда сначала прогоняем SSRF-фильтр (блокирует 127.0.0.1, localhost, приватные IP), даже для /api/actions/*
+    assert_safe_public_url(target.action_url)
+
+    # Если ссылка указывает на встроенный маршрут /api/actions/<slug> текущего хоста — обслуживаем напрямую без самодедлока
+    parsed = urlparse(target.action_url)
+    if parsed.path.startswith("/api/actions/"):
+        slug = parsed.path.split("/api/actions/", 1)[1].strip("/")
+        if slug in ACTION_SCENARIOS and (self_host and target.host == self_host.lower()):
+            return inspect_demo_scenario(
+                slug,
+                wallet_address=acct,
+                simulate=simulate,
+                allow_network=allow_network,
+                source_url=target.action_url,
+            )
+
+    if not allow_network:
+        raise RuntimeError("Внешние HTTP-запросы отключены в офлайн-режиме.")
+
+    status_get, action_json = safe_fetch_json(target.action_url, method="GET")
+    if status_get >= 400:
+        raise ValueError(f"Action GET вернул ошибку HTTP {status_get}.")
+
+    # Определяем целевой URL для POST-запроса (из links.actions[0].href или сам action_url)
+    post_href = target.action_url
+    actions_list = (action_json.get("links") or {}).get("actions") or []
+    if isinstance(actions_list, list) and actions_list:
+        first = actions_list[0]
+        if isinstance(first, dict) and first.get("href"):
+            candidate = str(first["href"])
+            # Подставляем базовое тестовое значение в шаблонные параметры {amount} если они есть
+            candidate = re.sub(r"\{[^}]+\}", "0.1", candidate)
+            post_href = urljoin(target.action_url, candidate)
+
+    # Если Action помечен disabled=true (как например Jupiter когда swap отключен), фиксируем это честно
+    if action_json.get("disabled") and not actions_list:
+        sol_price = fetch_sol_price_usd(allow_network=allow_network)
+        scan = scan_action_texts(
+            {
+                "title": str(action_json.get("title") or ""),
+                "label": str(action_json.get("label") or ""),
+                "description": str(action_json.get("description") or ""),
+                "error": str((action_json.get("error") or {}).get("message") or ""),
+            }
+        ).to_dict()
+        report = {
+            "schema": "blinkshield.report.v1",
+            "inspected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source_url": target.action_url,
+            "wallet_address": acct,
+            "verdict": "CAUTION" if scan["clean"] else "BLOCK",
+            "traffic_light": "YELLOW" if scan["clean"] else "RED",
+            "risk_score": 30 if scan["clean"] else 80,
+            "reasons": [
+                {
+                    "severity": "caution",
+                    "category": "action_disabled_by_provider",
+                    "message": f"External Blink returned disabled=true ({(action_json.get('error') or {}).get('message') or 'no transaction provided'}).",
+                }
+            ],
+            "action_preview": {
+                "safe_title": scan["sanitized_fields"].get("title", ""),
+                "safe_label": scan["sanitized_fields"].get("label", ""),
+                "safe_description": scan["sanitized_fields"].get("description", ""),
+                "icon": action_json.get("icon"),
+            },
+            "text_security": scan,
+            "transaction_analysis": {"instructions": [], "simulation": {"executed": False}},
+            "coingecko_truth": {"sol_price_usd": sol_price, "data_attribution": DATA_ATTRIBUTION},
+            "data_attribution": DATA_ATTRIBUTION,
+        }
+        report["receipt"] = sign_report(report)
+        return report
+
+    status_post, post_data = safe_fetch_json(post_href, method="POST", json_body={"account": acct})
+    if status_post >= 400:
+        raise ValueError(f"Action POST {post_href} вернул HTTP {status_post}: {post_data.get('message') or post_data}")
+
+    tx_b64 = post_data.get("transaction")
+    if not tx_b64 or not isinstance(tx_b64, str):
+        raise ValueError("Ответ Action POST не содержит base64 поля 'transaction'.")
+
+    return inspect_action_bundle(
+        source_url=target.action_url,
+        action_json=action_json,
+        tx_base64=tx_b64,
+        wallet_address=acct,
+        post_message=post_data.get("message"),
+        simulate=simulate,
+        allow_network=allow_network,
+    )
+
+
+def inspect_raw_transaction(
+    tx_base64: str,
+    *,
+    claimed_title: str = "",
+    claimed_description: str = "",
+    wallet_address: str = DEFAULT_DEMO_USER,
+    simulate: bool = True,
+    allow_network: bool = True,
+) -> dict[str, Any]:
+    """Проверяет любую сырую base64-транзакцию Solana напрямую (даже без Action URL)."""
+    fake_action = {
+        "type": "action",
+        "title": claimed_title or "Direct Solana Transaction Inspection",
+        "label": "Inspect Raw Bytecode",
+        "description": claimed_description or "Pre-sign inspection of user-supplied raw Solana transaction.",
+    }
+    return inspect_action_bundle(
+        source_url="raw-tx://solana-base64",
+        action_json=fake_action,
+        tx_base64=tx_base64,
+        wallet_address=wallet_address,
+        simulate=simulate,
+        allow_network=allow_network,
+    )
+
+
+def run_adversarial_suite(*, allow_network: bool = False) -> dict[str, Any]:
+    """Прогоняет встроенный пакет сценариев атак и честных Blinks для воспроизводимого бенчмарка."""
+    results: list[dict[str, Any]] = []
+    attacks_total = 0
+    attacks_blocked = 0
+    clean_total = 0
+    clean_allowed = 0
+
+    for slug, sc in ACTION_SCENARIOS.items():
+        rep = inspect_demo_scenario(slug, simulate=False, allow_network=allow_network)
+        expected = sc["expected_verdict"]
+        actual = rep["verdict"]
+        if expected == "BLOCK":
+            attacks_total += 1
+            if actual == "BLOCK":
+                attacks_blocked += 1
+        else:
+            clean_total += 1
+            if actual == "ALLOW":
+                clean_allowed += 1
+        results.append(
+            {
+                "scenario": slug,
+                "expected": expected,
+                "actual": actual,
+                "traffic_light": rep["traffic_light"],
+                "risk_score": rep["risk_score"],
+                "scheme": (rep.get("receipt") or {}).get("scheme"),
+                "passed": actual == expected,
+            }
+        )
+
+    return {
+        "attacks_total": attacks_total,
+        "attacks_blocked": attacks_blocked,
+        "clean_total": clean_total,
+        "clean_allowed": clean_allowed,
+        "all_passed": (attacks_blocked == attacks_total) and (clean_allowed == clean_total),
+        "cases": results,
+    }

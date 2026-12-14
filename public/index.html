@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlinkShield — Pre-Sign Firewall for Solana Blinks &amp; Actions</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #101727;
+      --panel-2: #151f33;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --yellow: #f59e0b;
+      --yellow-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --cyan: #38bdf8;
+      --purple: #a78bfa;
+      --gecko: #8dc647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(56,189,248,0.09), transparent 40%),
+                  radial-gradient(circle at 85% 0%, rgba(167,139,250,0.09), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #050a14;
+      box-shadow: 0 6px 22px rgba(56,189,248,0.28);
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .pill.pq { border-color: rgba(167,139,250,0.45); color: #ddd6fe; }
+    .pill.cg { border-color: rgba(141,198,71,0.45); color: #d9f99d; text-decoration: none; }
+    button, .btn {
+      font: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 14px; font-weight: 600; font-size: 13px; color: var(--text);
+      background: var(--panel-2); transition: all 0.15s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; color: #fff;
+      box-shadow: 0 6px 18px rgba(14,165,233,0.28);
+    }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+    .btn-safe { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.5); color: #a7f3d0; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 14px; border-radius: 9px; font-size: 13px; background: transparent; color: var(--muted); }
+    .tab-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--cyan); }
+
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"], textarea {
+      width: 100%; background: #0a101d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    .url-input { flex: 1 1 420px; }
+    .wallet-row {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted);
+    }
+    .scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .sc-btn { font-size: 12px; padding: 6px 11px; border-radius: 8px; }
+    .sc-btn.allow { border-color: rgba(16,185,129,0.4); color: #a7f3d0; }
+    .sc-btn.block { border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .sc-btn.ext { border-color: rgba(56,189,248,0.45); color: #bae6fd; }
+
+    .verdict-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; border-radius: 16px; padding: 20px; border: 2px solid var(--border); margin-bottom: 16px;
+    }
+    .verdict-banner.GREEN { background: var(--green-bg); border-color: var(--green); }
+    .verdict-banner.YELLOW { background: var(--yellow-bg); border-color: var(--yellow); }
+    .verdict-banner.RED { background: var(--red-bg); border-color: var(--red); }
+    .light-dot {
+      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: #050a14; flex-shrink: 0;
+    }
+    .GREEN .light-dot { background: var(--green); box-shadow: 0 0 24px rgba(16,185,129,0.55); }
+    .YELLOW .light-dot { background: var(--yellow); box-shadow: 0 0 24px rgba(245,158,11,0.55); }
+    .RED .light-dot { background: var(--red); color: #fff; box-shadow: 0 0 24px rgba(239,68,68,0.6); }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-size: 19px; font-weight: 700; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 0 0 12px; font-size: 15px; font-weight: 700;
+    }
+    .reason-item {
+      padding: 10px 12px; border-radius: 10px; background: #0a101d; border-left: 4px solid var(--muted);
+      margin-bottom: 8px; font-size: 13px;
+    }
+    .reason-item.critical { border-left-color: var(--red); }
+    .reason-item.high { border-left-color: var(--yellow); }
+    .reason-item.caution { border-left-color: var(--yellow); }
+    .reason-item.info { border-left-color: var(--green); }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; margin-right: 6px; background: rgba(148,163,184,0.16);
+    }
+    .tag.critical { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .tag.caution, .tag.high { background: rgba(245,158,11,0.22); color: #fde68a; }
+    .tag.safe, .tag.info { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    .mono-box {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-x: auto;
+      word-break: break-all; color: #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    .hidden { display: none; }
+    .status-line { font-size: 13px; margin-top: 8px; min-height: 20px; }
+    footer {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--muted);
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>BlinkShield</h1>
+          <p>Pre-Sign Firewall for Solana Blinks &amp; Actions · Consumer Protection before Wallet Confirmation</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill pq" id="pqBadge">PQ Crypto: Checking...</span>
+        <a class="pill cg" href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+        <button id="connectWalletBtn" type="button">Connect Phantom / Solflare</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="url" type="button">1. Inspect Blink / Action URL</button>
+        <button class="tab-btn" data-mode="raw" type="button">2. Inspect Raw Solana Tx (base64)</button>
+        <button class="tab-btn" id="runBenchBtn" type="button">Run Adversarial Benchmark</button>
+      </div>
+
+      <div id="modeUrl">
+        <div class="input-row">
+          <input id="blinkUrlInput" class="url-input" type="text"
+                 placeholder="Paste Solana Blink URL (https://..., solana-action:..., or https://dial.to/?action=...)"
+                 value="https://blinkshield.local/api/actions/drainer-airdrop" />
+          <button id="inspectBtn" class="btn-primary" type="button">Inspect Before Signing</button>
+        </div>
+      </div>
+
+      <div id="modeRaw" class="hidden">
+        <textarea id="rawTxInput" rows="3" placeholder="Paste unsigned base64 Solana transaction (Legacy or Versioned v0)..."></textarea>
+        <div class="input-row" style="margin-top:8px;">
+          <input id="rawTitleInput" class="url-input" type="text" placeholder="Optional claimed Blink title (to check bait-and-switch discrepancy)" />
+          <button id="inspectRawBtn" class="btn-primary" type="button">Decode &amp; Simulate Tx</button>
+        </div>
+      </div>
+
+      <div class="wallet-row">
+        <div style="display:flex;align-items:center;gap:8px;flex:1 1 320px;">
+          <span>Simulation Wallet:</span>
+          <input id="walletInput" type="text" style="padding:6px 10px;font-size:12px;max-width:390px;"
+                 value="GThUX1Atko4tqhN2NaiTazWSeFWMuiUiswQrun6yK45z" />
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="simToggle" type="checkbox" checked />
+          Live Solana Mainnet <code>simulateTransaction</code>
+        </label>
+      </div>
+
+      <div class="scenarios">
+        <span style="font-size:12px;color:var(--muted);align-self:center;">1-Click Live Scenarios:</span>
+        <button class="sc-btn allow" data-scenario="safe-tip" type="button">Safe Tip 0.05 SOL [ALLOW]</button>
+        <button class="sc-btn block" data-scenario="drainer-airdrop" type="button">Fake 500 USDC Airdrop Drainer [BLOCK]</button>
+        <button class="sc-btn block" data-scenario="authority-hijack" type="button">SetAuthority Hijack [BLOCK]</button>
+        <button class="sc-btn block" data-scenario="homoglyph-clone" type="button">USDС Homoglyph Clone [BLOCK]</button>
+        <button class="sc-btn block" data-scenario="prompt-injection" type="button">Hidden Unicode Tag + Prompt Injection [BLOCK]</button>
+        <button class="sc-btn block" data-scenario="thin-pool-ripoff" type="button">Thin-Pool CoinGecko Mismatch [BLOCK]</button>
+        <button class="sc-btn ext" id="extJupBtn" type="button">Live External: Jupiter SOL-USDC Blink</button>
+      </div>
+      <div id="statusMsg" class="status-line"></div>
+    </section>
+
+    <section id="benchCard" class="card hidden">
+      <div class="section-title">
+        <span>Adversarial Benchmark Result</span>
+        <span id="benchSummary" class="tag info"></span>
+      </div>
+      <div id="benchBody"></div>
+    </section>
+
+    <section id="resultArea" class="hidden">
+      <div id="verdictBanner" class="verdict-banner">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="lightDot" class="light-dot">RED</div>
+          <div>
+            <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Pre-Sign Verdict</div>
+            <div id="verdictTitle" style="font-size:22px;font-weight:800;">BLOCKED — Do Not Sign</div>
+            <div id="verdictSub" style="font-size:13px;color:var(--text);"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);">RISK SCORE</div>
+            <div id="riskScoreVal" style="font-size:26px;font-weight:800;">85 / 100</div>
+          </div>
+          <button id="walletGateBtn" type="button" disabled>Blocked by BlinkShield</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid" id="metricsGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <span>Why BlinkShield Flagged This</span>
+            <span id="findingsCountTag" class="tag"></span>
+          </div>
+          <div id="reasonsList"></div>
+          <div class="section-title" style="margin-top:16px;">
+            <span>Sanitized Action Preview (Untrusted Data)</span>
+          </div>
+          <div id="sanitizedPreview" class="mono-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>CoinGecko Market Truth &amp; Clone Guard</span>
+            <span class="tag info">Data by CoinGecko</span>
+          </div>
+          <div id="coingeckoPanel"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <span>Solana Bytecode &amp; RPC Simulation</span>
+            <span id="simBadge" class="tag"></span>
+          </div>
+          <div id="txPanel"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Post-Quantum Cryptographic Receipt (Ed25519 + ML-DSA-87)</span>
+            <span id="pqStatusTag" class="tag safe">SIGNED</span>
+          </div>
+          <div id="pqPanel"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button id="verifyBtn" class="btn-safe" type="button">Verify Hybrid Receipt</button>
+            <button id="tamperBtn" class="btn-danger" type="button">Tamper 1 PQ Byte (Demo)</button>
+            <button id="downloadBtn" type="button">Download Signed JSON</button>
+          </div>
+          <div id="pqVerifyOutput" class="mono-box hidden" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
+        <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div>
+        Market pricing &amp; token listing oracle: <strong>Data by CoinGecko</strong> (CoinGecko API &amp; GeckoTerminal)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let currentReport = null;
+    let connectedPubkey = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    async function loadHealth() {
+      try {
+        const r = await fetch("/api/health");
+        const d = await r.json();
+        $("pqBadge").textContent = d.pq_supported
+          ? `PQ Active: Ed25519 + ${d.pq_algorithm} (FIPS 204)`
+          : "PQ Unavailable (Ed25519 only)";
+        if (d.default_demo_wallet && !$("walletInput").value) $("walletInput").value = d.default_demo_wallet;
+      } catch (e) {
+        $("pqBadge").textContent = "API Status Unknown";
+      }
+    }
+
+    document.querySelectorAll(".tab-btn[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isUrl = btn.dataset.mode === "url";
+        $("modeUrl").classList.toggle("hidden", !isUrl);
+        $("modeRaw").classList.toggle("hidden", isUrl);
+      });
+    });
+
+    $("connectWalletBtn").addEventListener("click", async () => {
+      const provider = window.solana || window.phantom?.solana || window.solflare;
+      if (!provider) {
+        $("statusMsg").textContent = "No browser wallet extension detected (Phantom/Solflare) — using read-only simulation address.";
+        return;
+      }
+      try {
+        const resp = await provider.connect();
+        connectedPubkey = resp.publicKey.toString();
+        $("walletInput").value = connectedPubkey;
+        $("connectWalletBtn").textContent = `Wallet: ${connectedPubkey.slice(0, 4)}...${connectedPubkey.slice(-4)}`;
+        $("statusMsg").textContent = `Connected wallet ${connectedPubkey} (read-only simulation mode; no signing until ALLOW).`;
+      } catch (err) {
+        $("statusMsg").textContent = `Wallet connect cancelled: ${err.message || err}`;
+      }
+    });
+
+    async function runInspection(payload) {
+      $("statusMsg").textContent = "Inspecting Action metadata, CoinGecko prices, Solana bytecode, and ML-DSA-87 receipt...";
+      $("benchCard").classList.add("hidden");
+      try {
+        const r = await fetch("/api/inspect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...payload,
+            account: $("walletInput").value.trim(),
+            simulate: $("simToggle").checked,
+          }),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          $("statusMsg").innerHTML = `<span style="color:#fca5a5;">Blocked / Error: ${esc(data.error || "Inspection failed")}</span>`;
+          return;
+        }
+        currentReport = data;
+        renderReport(data);
+        $("statusMsg").textContent = `Inspection complete at ${data.inspected_at} (${data.receipt?.scheme || "signed"}).`;
+      } catch (err) {
+        $("statusMsg").innerHTML = `<span style="color:#fca5a5;">Request failed: ${esc(err.message)}</span>`;
+      }
+    }
+
+    function renderReport(rep) {
+      $("resultArea").classList.remove("hidden");
+      const banner = $("verdictBanner");
+      banner.className = `verdict-banner ${rep.traffic_light}`;
+      $("lightDot").textContent = rep.traffic_light;
+      $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
+
+      if (rep.verdict === "ALLOW") {
+        $("verdictTitle").textContent = "ALLOW — Safe to Review in Wallet";
+        $("verdictSub").textContent = "No malicious instructions, no token clones, and market values align with CoinGecko.";
+      } else if (rep.verdict === "CAUTION") {
+        $("verdictTitle").textContent = "CAUTION — Verify Details Carefully";
+        $("verdictSub").textContent = "Unverified or non-standard behavior found; review decoded instructions before signing.";
+      } else {
+        $("verdictTitle").textContent = "BLOCK — Signing Disabled by BlinkShield";
+        $("verdictSub").textContent = "Critical threat detected between claimed Blink text, bytecode, or CoinGecko truth.";
+      }
+
+      const gateBtn = $("walletGateBtn");
+      if (rep.verdict === "BLOCK") {
+        gateBtn.disabled = true;
+        gateBtn.className = "btn-danger";
+        gateBtn.textContent = "Signing Blocked (RED)";
+      } else {
+        gateBtn.disabled = false;
+        gateBtn.className = "btn-safe";
+        gateBtn.textContent = connectedPubkey ? "Proceed Safely in Wallet" : "Safe to Sign (Simulated)";
+      }
+
+      const m = rep.summary_metrics || {};
+      $("metricsGrid").innerHTML = `
+        <div class="metric"><div class="k">SOL Outflow</div><div class="v">${m.sol_outflow ?? 0} SOL</div></div>
+        <div class="metric"><div class="k">USD Value (CoinGecko)</div><div class="v">${m.sol_outflow_usd != null ? "$" + m.sol_outflow_usd : "$0.00"}</div></div>
+        <div class="metric"><div class="k">SOL Price (CoinGecko)</div><div class="v">${m.sol_price_usd != null ? "$" + m.sol_price_usd : "N/A"}</div></div>
+        <div class="metric"><div class="k">Text Injections</div><div class="v">${m.text_findings_count ?? 0}</div></div>
+        <div class="metric"><div class="k">Clone Alerts</div><div class="v">${m.clones_detected ?? 0}</div></div>
+      `;
+
+      const reasons = rep.reasons || [];
+      $("findingsCountTag").textContent = `${reasons.length} check(s)`;
+      $("reasonsList").innerHTML = reasons.map((r) => `
+        <div class="reason-item ${esc(r.severity)}">
+          <span class="tag ${esc(r.severity)}">${esc(r.severity)}</span>
+          <strong>${esc(r.category)}:</strong> ${esc(r.message)}
+        </div>
+      `).join("");
+
+      const prev = rep.action_preview || {};
+      $("sanitizedPreview").innerHTML = `
+        <div><strong>Title:</strong> ${esc(prev.safe_title || "(none)")}</div>
+        <div><strong>Button:</strong> ${esc(prev.safe_label || "(none)")}</div>
+        <div><strong>Description:</strong> ${esc(prev.safe_description || "(none)")}</div>
+      `;
+
+      const cg = rep.coingecko_truth || {};
+      const cloneHtml = (cg.clones || []).map((c) => `
+        <div class="reason-item ${c.is_clone ? "critical" : "info"}">
+          <span class="tag ${c.is_clone ? "critical" : "safe"}">${c.is_clone ? "CLONE ALERT" : "VERIFIED"}</span>
+          ${esc(c.reason || ("Symbol matches " + (c.canonical_symbol || c.claimed_symbol)))}
+        </div>
+      `).join("");
+      const rateHtml = cg.rate_evaluation ? `
+        <div class="reason-item ${cg.rate_evaluation.anomalous ? "critical" : "info"}">
+          <span class="tag ${cg.rate_evaluation.anomalous ? "critical" : "safe"}">RATE CHECK</span>
+          ${esc(cg.rate_evaluation.reason || "")}
+        </div>
+      ` : "";
+      const tokenRows = Object.values(cg.tokens || {}).map((t) => `
+        <tr>
+          <td><strong>${esc(t.symbol || "?")}</strong><br><span style="color:var(--muted);font-size:11px;">${esc((t.mint || "").slice(0, 12))}...</span></td>
+          <td>${t.listed_on_coingecko ? '<span class="tag safe">Listed</span>' : '<span class="tag high">Unlisted</span>'}</td>
+          <td>${t.price_usd != null ? "$" + Number(t.price_usd).toFixed(4) : "N/A"}</td>
+          <td>${t.pool_reserve_usd != null ? "$" + Number(t.pool_reserve_usd).toLocaleString() : "—"}</td>
+        </tr>
+      `).join("");
+      $("coingeckoPanel").innerHTML = cloneHtml + rateHtml + `
+        <table>
+          <thead><tr><th>Token / Mint</th><th>CoinGecko</th><th>Price USD</th><th>Pool Reserve</th></tr></thead>
+          <tbody>${tokenRows || '<tr><td colspan="4">No token mints referenced.</td></tr>'}</tbody>
+        </table>
+      `;
+
+      const tx = rep.transaction_analysis || {};
+      const sim = tx.simulation || {};
+      $("simBadge").textContent = sim.executed ? `RPC Slot ${sim.slot || "?"}` : "Static Decode";
+      $("simBadge").className = `tag ${sim.executed ? "safe" : "caution"}`;
+      const ixRows = (tx.instructions || []).map((ix) => `
+        <tr>
+          <td>#${ix.index}</td>
+          <td><strong>${esc(ix.program_name)}</strong><br><span style="color:var(--muted);font-size:11px;">${esc(ix.kind)}</span></td>
+          <td><span class="tag ${esc(ix.risk_level)}">${esc(ix.risk_level)}</span></td>
+          <td>${esc(ix.summary)}</td>
+        </tr>
+      `).join("");
+      const simInfo = sim.executed
+        ? `<div class="mono-box" style="margin-top:10px;">
+            <strong>Solana Mainnet Simulation:</strong> err=${esc(JSON.stringify(sim.err))}, units=${sim.units_consumed ?? "N/A"}<br/>
+            <strong>Balance Deltas:</strong> ${esc(JSON.stringify(sim.sol_balance_changes || []))}
+          </div>`
+        : `<div class="mono-box" style="margin-top:10px;">Simulation skipped or unavailable: ${esc(sim.error || "offline mode")}</div>`;
+      $("txPanel").innerHTML = `
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          Tx Format: <strong>${esc(tx.tx_version || "legacy")}</strong> · Fee Payer: <code>${esc(tx.fee_payer || "")}</code>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Program / Kind</th><th>Risk</th><th>Decoded Effect</th></tr></thead>
+          <tbody>${ixRows || '<tr><td colspan="4">No instructions decoded.</td></tr>'}</tbody>
+        </table>
+        ${simInfo}
+      `;
+
+      const rc = rep.receipt || {};
+      $("pqStatusTag").textContent = rc.scheme || "signed";
+      $("pqPanel").innerHTML = `
+        <div class="mono-box">
+          <div><strong>Standard:</strong> ${esc(rc.standard || "")}</div>
+          <div><strong>SHA-256:</strong> ${esc(rc.sha256 || "")}</div>
+          <div><strong>Ed25519 Pub:</strong> ${esc((rc.ed25519_public || "").slice(0, 32))}...</div>
+          <div><strong>PQ Alg:</strong> ${esc(rc.pq_alg || "none")}</div>
+          <div><strong>ML-DSA-87 Sig (base64):</strong> ${esc((rc.pq_signature_b64 || "").slice(0, 48))}...</div>
+        </div>
+      `;
+      $("pqVerifyOutput").classList.add("hidden");
+    }
+
+    $("inspectBtn").addEventListener("click", () => runInspection({ url: $("blinkUrlInput").value.trim() }));
+    $("inspectRawBtn").addEventListener("click", () => runInspection({
+      raw_tx: $("rawTxInput").value.trim(),
+      claimed_title: $("rawTitleInput").value.trim(),
+    }));
+    document.querySelectorAll(".sc-btn[data-scenario]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slug = btn.dataset.scenario;
+        $("blinkUrlInput").value = `${window.location.origin}/api/actions/${slug}`;
+        runInspection({ scenario: slug });
+      });
+    });
+    $("extJupBtn").addEventListener("click", () => {
+      const ext = "https://worker.jup.ag/blinks/swap/SOL-USDC";
+      $("blinkUrlInput").value = ext;
+      runInspection({ url: ext });
+    });
+
+    $("verifyBtn").addEventListener("click", async () => {
+      if (!currentReport) return;
+      const r = await fetch("/api/verify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: currentReport }),
+      });
+      const res = await r.json();
+      $("pqVerifyOutput").classList.remove("hidden");
+      $("pqVerifyOutput").innerHTML = `
+        <strong style="color:${res.valid ? "#6ee7b7" : "#fca5a5"};">${res.valid ? "VALID" : "REJECTED"}:</strong>
+        ${esc(res.reason)}<br/>
+        <code>sha256_ok=${res.sha256_ok}, ed25519_ok=${res.ed25519_ok}, pq_ok=${res.pq_ok}</code>
+      `;
+    });
+
+    $("tamperBtn").addEventListener("click", async () => {
+      if (!currentReport) return;
+      const r = await fetch("/api/tamper-pq", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: currentReport }),
+      });
+      const data = await r.json();
+      const v = data.verification || {};
+      $("pqVerifyOutput").classList.remove("hidden");
+      $("pqVerifyOutput").innerHTML = `
+        <strong style="color:#fca5a5;">TAMPER TEST — REJECTED AS EXPECTED (${v.valid}):</strong><br/>
+        ${esc(v.reason)}<br/>
+        <code>sha256_ok=${v.sha256_ok}, ed25519_ok=${v.ed25519_ok}, pq_ok=${v.pq_ok}</code>
+      `;
+    });
+
+    $("downloadBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `blinkshield_receipt_${currentReport.verdict.toLowerCase()}.json`;
+      a.click();
+    });
+
+    $("runBenchBtn").addEventListener("click", async () => {
+      const r = await fetch("/api/benchmark");
+      const b = await r.json();
+      $("benchCard").classList.remove("hidden");
+      $("benchSummary").textContent = `Attacks blocked: ${b.attacks_blocked}/${b.attacks_total} · Clean allowed: ${b.clean_allowed}/${b.clean_total}`;
+      $("benchBody").innerHTML = `<table><thead><tr><th>Scenario</th><th>Expected</th><th>Actual</th><th>Light</th><th>Score</th><th>PQ Scheme</th></tr></thead><tbody>` +
+        (b.cases || []).map((c) => `
+          <tr>
+            <td><strong>${esc(c.scenario)}</strong></td>
+            <td>${esc(c.expected)}</td>
+            <td>${esc(c.actual)}</td>
+            <td><span class="tag ${c.traffic_light === "GREEN" ? "safe" : "critical"}">${esc(c.traffic_light)}</span></td>
+            <td>${c.risk_score}</td>
+            <td>${esc(c.scheme)}</td>
+          </tr>
+        `).join("") + `</tbody></table>`;
+    });
+
+    loadHealth();
+  </script>
+</body>
+</html>
