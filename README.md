@@ -15,7 +15,7 @@ MIT License.
 
 ## What BlinkShield Does for Everyday Users
 
-**Made for someone new to crypto.** Every verdict ends with an **In plain words** box: one or two sentences without jargon and one thing to do. For the fake airdrop it says: *"Do not sign. Signing would send 1.5 SOL (about $85) out of your wallet, and the link does not say so."* and *"Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds."* The text is built in the page from the same report (outflow, CoinGecko price, reason categories); nothing is guessed. **Step by step, in plain words:** under the verdict, every instruction of the transaction is one sentence — “Send 1.5 SOL from your wallet to 7xKX…gAsU”, “Let 7xKX…gAsU spend ALL your tokens later, without asking you again”, and a memo that hides an instruction is marked “ignore it”. The traffic light says **DANGER / CAREFUL / SAFE** in words. The page keeps your last 10 checks on your device only (localStorage), lists five signs of a wallet-draining link using its own scenarios, and installs on a phone as an app (web manifest; checks always go to the network, never to a stale cache). **Share a check:** after inspecting a Blink, *Copy a link to this check* gives `https://blinkshield.vercel.app/?check=<the Blink URL>`; whoever opens it sees the same inspection run live in their own browser session — useful to warn a friend before they sign.
+**Made for someone new to crypto.** Every verdict ends with an **In plain words** box: one or two sentences without jargon and one thing to do. For the fake airdrop it says: *"Do not sign. Signing would send 1.5 SOL (about $85) out of your wallet, and the link does not say so."* and *"Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds."* The text is built in the page from the same report (outflow, CoinGecko price, reason categories); nothing is guessed. **Step by step, in plain words:** under the verdict, every instruction of the transaction is one sentence — “Send 1.5 SOL from your wallet to 7xKX…gAsU”, “Let 7xKX…gAsU spend ALL your tokens later, without asking you again”, and a memo that hides an instruction is marked “ignore it”. The traffic light says **DANGER / CAREFUL / SAFE** in words. The page keeps your last 10 checks on your device only (localStorage), lists five signs of a wallet-draining link using its own scenarios, and installs on a phone as an app (web manifest; checks always go to the network, never to a stale cache). **Check my wallet (read-only):** paste a wallet address or use a connected Phantom; every token in it is looked up on CoinGecko and checked for look-alike clones, and each gets one line — CLONE (fake copy of a known token), UNKNOWN (no market price: you may not be able to sell it) or OK — with its dollar value. Only the public address is used. **Share a check:** after inspecting a Blink, *Copy a link to this check* gives `https://blinkshield.vercel.app/?check=<the Blink URL>`; whoever opens it sees the same inspection run live in their own browser session — useful to warn a friend before they sign.
 
 Paste any **Solana Blink / Action URL** (`https://...`, `solana-action:...`, `https://dial.to/?action=...`) or a **raw unsigned base64 Solana transaction**:
 
@@ -69,7 +69,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 37 unit and end-to-end tests
+# 1. Run all 39 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
@@ -88,7 +88,7 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `37 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+- **`pytest -v`:** `39 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
 
 ## Live External Blink Sweep (14 Dec 2026)
 

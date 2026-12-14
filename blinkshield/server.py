@@ -178,6 +178,17 @@ def _route_request(
         except Exception as exc:
             return 400, "application/json; charset=utf-8", json.dumps({"error": str(exc)}).encode("utf-8")
 
+    if method == "GET" and path == "/api/wallet":
+        try:
+            from .wallet import scan_wallet
+            addr = (parse_qs(urlparse(raw_path).query).get("address") or [""])[0]
+            if not addr and "__path" in raw_path:  # маршрут через /api/index на Vercel: адрес в исходной строке запроса
+                addr = (parse_qs(urlparse(raw_path).query).get("address") or [""])[0]
+            res = scan_wallet(addr)
+            return 200, "application/json; charset=utf-8", json.dumps(res, ensure_ascii=False).encode("utf-8")
+        except Exception as exc:
+            return 400, "application/json; charset=utf-8", json.dumps({"error": str(exc)[:200]}).encode("utf-8")
+
     if method == "GET" and path == "/api/benchmark":
         suite = run_adversarial_suite(allow_network=False)
         return 200, "application/json; charset=utf-8", json.dumps(suite, ensure_ascii=False).encode("utf-8")

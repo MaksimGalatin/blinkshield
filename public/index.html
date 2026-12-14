@@ -345,6 +345,16 @@
     </section>
 
     <section class="card" style="margin-top:16px">
+      <div class="section-title"><span>Check my wallet (read-only)</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1;min-width:260px;padding:8px 10px">
+        <button id="walletScanBtn" type="button">Check tokens in this wallet</button>
+        <button id="walletUseConnected" type="button">Use my connected Phantom</button>
+      </div>
+      <div class="small-note">Only the public address is used: no signature, no key. Each token is looked up on CoinGecko and checked for look-alike clones.</div>
+      <div id="walletScanOut" aria-live="polite"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
       <div class="section-title"><span>Recent checks on this device</span></div>
       <ol id="historyList" class="history"></ol>
       <div class="small-note">Stored only in this browser (localStorage). Nothing is sent to our server.</div>
@@ -752,6 +762,22 @@
       runInspection({ url: sharedCheck });
     }
 
+    async function scanWallet(addr) {
+      addr = (addr || "").trim(); if (!addr) return;
+      $("walletScanOut").textContent = "Reading the wallet's tokens from Solana and CoinGecko…";
+      try {
+        const r = await fetch("/api/wallet?address=" + encodeURIComponent(addr)); const d = await r.json();
+        if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+        $("walletScanOut").innerHTML = `<p>${d.tokens_found} token(s) found, ${d.tokens_checked} checked.</p>` + (d.rows.length ? "<ol>" + d.rows.map((x) =>
+          `<li><span class="tag ${x.status === "CLONE" ? "critical" : x.status === "UNKNOWN" ? "warning" : "safe"}">${esc(x.status)}</span> <b>${esc(x.symbol || "?")}</b> ${esc(x.amount)}${x.value_usd != null ? " ≈ $" + esc(x.value_usd) : ""} — ${esc(x.plain_words)} <span class="small-note">${esc(String(x.mint).slice(0, 4) + "…" + String(x.mint).slice(-4))}</span></li>`).join("") + "</ol>" : "<p>No tokens other than SOL.</p>")
+          + `<div class="small-note">${esc(d.data_attribution)}</div>`;
+      } catch (e) { $("walletScanOut").textContent = "Could not check this wallet: " + e.message; }
+    }
+    $("walletScanBtn").addEventListener("click", () => scanWallet($("walletScanInput").value));
+    $("walletUseConnected").addEventListener("click", () => {
+      if (connectedPubkey) { $("walletScanInput").value = connectedPubkey; scanWallet(connectedPubkey); }
+      else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
+    });
     showHistory();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     loadHealth();
