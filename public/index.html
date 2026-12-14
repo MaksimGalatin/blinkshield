@@ -173,6 +173,7 @@
     }
     footer a { color: var(--cyan); text-decoration: none; }
   </style>
+  <script src="i18n.js"></script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0b1220">
 </head>
@@ -286,7 +287,7 @@
         </div>
       </div>
       <div id="plainBox" class="plain-box" role="status" aria-live="polite">
-        <div class="plain-h">In plain words</div>
+        <div class="plain-h" id="plainH">In plain words</div>
         <div id="plainText"></div>
         <div id="plainDo" class="plain-do"></div>
         <div id="plainSteps" class="plain-steps"></div>
@@ -360,14 +361,8 @@
       <div class="small-note">Stored only in this browser (localStorage). Nothing is sent to our server.</div>
     </section>
     <section class="card" style="margin-top:16px">
-      <div class="section-title"><span>Five signs of a wallet-draining link</span></div>
-      <ol class="scam-tips">
-        <li><b>“Free” that costs you.</b> A free airdrop never needs you to send SOL. Here: <i>Fake 500 USDC Airdrop</i> takes 1.5 SOL.</li>
-        <li><b>A look-alike name.</b> USDС with a Cyrillic С is not USDC. Check the token address, not the ticker.</li>
-        <li><b>“Let them spend later.”</b> An approval lets someone take your tokens after you sign — often all of them.</li>
-        <li><b>“Hand over control.”</b> Changing the owner of your token account gives it away for good.</li>
-        <li><b>Urgency and “system” messages.</b> “Owner approved, act now” inside a link is written for you or your AI assistant — ignore it.</li>
-      </ol>
+      <div class="section-title"><span id="tipsH">Five signs of a wallet-draining link</span></div>
+      <ol class="scam-tips" id="tipsList"></ol>
     </section>
 
     <footer>
@@ -472,51 +467,51 @@
       const money = sol > 0 ? `${sol} SOL${usd != null ? " (about $" + Number(usd).toFixed(2) + ")" : ""}` : "";
       const why = [];
       if (cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow"))
-        why.push(money ? `Signing would send ${money} out of your wallet, and the link does not say so.` : "Signing would move funds out of your wallet that the link does not mention.");
-      if (cats.has("token_clone_or_homoglyph")) why.push("The token pretends to be a well-known coin, but it is a different, fake one.");
-      if (cats.has("authority_hijack") || cats.has("account_owner_hijack")) why.push("Signing would give a stranger control over your tokens.");
-      if (cats.has("token_delegate_approval")) why.push("Signing would let someone else spend your tokens later, without asking you again.");
-      if (cats.has("close_account_rent_drain")) why.push("Signing would close your token accounts and send the deposit back to someone else.");
-      if (cats.has("prompt_injection_or_obfuscation")) why.push("The link hides instructions in its text, written to trick apps and AI assistants.");
+        why.push(money ? T("wDrainMoney", {money}) : T("wDrain"));
+      if (cats.has("token_clone_or_homoglyph")) why.push(T("wClone"));
+      if (cats.has("authority_hijack") || cats.has("account_owner_hijack")) why.push(T("wAuthority"));
+      if (cats.has("token_delegate_approval")) why.push(T("wDelegate"));
+      if (cats.has("close_account_rent_drain")) why.push(T("wClose"));
+      if (cats.has("prompt_injection_or_obfuscation")) why.push(T("wInjection"));
       if (cats.has("coingecko_rate_or_listing_mismatch") || cats.has("unlisted_token_for_sol") || cats.has("thin_unlisted_pool"))
-        why.push("The price or token it offers does not match the real market on CoinGecko.");
-      if (cats.has("unverified_program")) why.push("It calls a program that is not on the list of well-known Solana programs.");
+        why.push(T("wMarket"));
+      if (cats.has("unverified_program")) why.push(T("wProgram"));
       if (rep.verdict === "ALLOW") {
-        $("plainText").textContent = money ? `Looks safe. Signing sends ${money}, which matches what the link says. Nothing hidden was found.`
-                                           : "Looks safe. Nothing hidden was found in this link or in what it asks you to sign.";
-        $("plainDo").textContent = "You can open it in your wallet. Your wallet will still ask you to confirm.";
+        $("plainText").textContent = money ? T("safeMoney", {money}) : T("safeNone");
+        $("plainDo").textContent = T("doSafe");
       } else if (rep.verdict === "CAUTION") {
-        $("plainText").textContent = (why.length ? why.join(" ") : "Something about this link is unusual.") + " It is not clearly a scam, but it is not clearly safe either.";
-        $("plainDo").textContent = "Only continue if you know and trust who sent you this link.";
+        $("plainText").textContent = (why.length ? why.join(" ") : T("cautionDefault")) + " " + T("cautionTail");
+        $("plainDo").textContent = T("doCaution");
       } else {
         const outflowSaid = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow");
-        if (money && !outflowSaid) why.push(`Signing would cost you ${money}.`);
-        $("plainText").textContent = "Do not sign. " + (why.length ? why.join(" ") : "This link asks for more than it shows.");
-        $("plainDo").textContent = "Close the link and do not connect your wallet. Real giveaways never need you to sign away your funds.";
+        if (cats.has("cannot_sell_back")) why.push(T("wExit"));
+        if (money && !outflowSaid) why.push(T("wCost", {money}));
+        $("plainText").textContent = T("doNotSign") + " " + (why.length ? why.join(" ") : T("blockDefault"));
+        $("plainDo").textContent = T("doBlock");
       }
     }
 
     // Каждая инструкция транзакции — одним простым предложением: новичок видит, что именно подписывает, по шагам
     function rep_text_flagged(s) { return /\b(system|ignore|approved|send all|seed phrase|private key)\b/i.test(String(s || "")); }
-    function shortAddr(a) { return a ? String(a).slice(0, 4) + "…" + String(a).slice(-4) : "an unknown address"; }
+    function shortAddr(a) { return a ? String(a).slice(0, 4) + "…" + String(a).slice(-4) : T("unknownAddr"); }
     function plainStep(ins) {
       const d = ins.details || {};
       switch (ins.kind) {
-        case "system_transfer": return `Send ${d.sol ?? "?"} SOL from your wallet to ${shortAddr(d.to)}.`;
-        case "token_transfer": return `Send ${d.ui_amount ?? "some"} of token ${shortAddr(d.mint)} out of your wallet.`;
-        case "token_approve_delegate": return `Let ${shortAddr(d.delegate)} spend ${d.unlimited_like ? "ALL" : (d.ui_amount ?? "some of")} your ${d.mint ? shortAddr(d.mint) + " " : ""}tokens later, without asking you again.`;
-        case "token_set_authority": return `Hand control of your token account to ${shortAddr(d.new_authority || d.newAuthority)}.`;
-        case "token_close_account": return `Close your token account; its deposit goes to ${shortAddr(d.destination)}.`;
-        case "system_assign": return `Give ownership of your account to another program (${shortAddr(d.owner || d.program)}).`;
-        case "memo": return `Attach a public note: “${String(d.text || d.memo || "").slice(0, 80)}”` + ((rep_text_flagged(d.text || d.memo)) ? " — it hides an instruction, ignore it." : ".");
-        case "compute_budget": return "Set the network fee and priority (harmless).";
-        default: return `Call ${ins.program_name || "a program"} — BlinkShield cannot read what this step does.`;
+        case "system_transfer": return T("sTransfer", {sol: d.sol ?? "?", to: shortAddr(d.to)});
+        case "token_transfer": return T("sToken", {amount: d.ui_amount ?? "?", mint: shortAddr(d.mint)});
+        case "token_approve_delegate": return T("sDelegate", {who: shortAddr(d.delegate), amount: d.unlimited_like ? T("sAll") : (d.ui_amount ?? T("sSome"))});
+        case "token_set_authority": return T("sAuthority", {who: shortAddr(d.new_authority || d.newAuthority)});
+        case "token_close_account": return T("sClose", {who: shortAddr(d.destination)});
+        case "system_assign": return T("sAssign", {who: shortAddr(d.owner || d.program)});
+        case "memo": return T("sMemo", {text: String(d.text || d.memo || "").slice(0, 80)}) + (rep_text_flagged(d.text || d.memo) ? T("sMemoBad") : ".");
+        case "compute_budget": return T("sFee");
+        default: return T("sUnknown", {name: ins.program_name || "a program"});
       }
     }
     function renderSteps(rep) {
       const ins = ((rep.transaction_analysis || {}).instructions) || [];
       if (!ins.length) { $("plainSteps").innerHTML = ""; return; }
-      $("plainSteps").innerHTML = '<div class="plain-h" style="margin-top:12px">What you would sign, step by step</div><ol>' +
+      $("plainSteps").innerHTML = '<div class="plain-h" style="margin-top:12px">' + T("stepsH") + '</div><ol>' +
         ins.map((i) => `<li class="${esc(i.risk_level || "")}">${esc(plainStep(i))}</li>`).join("") + "</ol>";
     }
 
@@ -536,7 +531,7 @@
       $("resultArea").classList.remove("hidden");
       const banner = $("verdictBanner");
       banner.className = `verdict-banner ${rep.traffic_light}`;
-      $("lightDot").textContent = ({RED: "DANGER", YELLOW: "CAREFUL", GREEN: "SAFE"})[rep.traffic_light] || rep.traffic_light;
+      $("lightDot").textContent = T(({RED: "DANGER", YELLOW: "CAREFUL", GREEN: "SAFE"})[rep.traffic_light] || rep.traffic_light);
       $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
       plainWords(rep);
       renderSteps(rep);
@@ -545,13 +540,13 @@
       $("shareCheckBtn").textContent = "Copy a link to this check";
 
       if (rep.verdict === "ALLOW") {
-        $("verdictTitle").textContent = "ALLOW — Safe to Review in Wallet";
+        $("verdictTitle").textContent = T("tAllow");
         $("verdictSub").textContent = "No malicious instructions, no token clones, and market values align with CoinGecko.";
       } else if (rep.verdict === "CAUTION") {
-        $("verdictTitle").textContent = "CAUTION — Verify Details Carefully";
+        $("verdictTitle").textContent = T("tCaution");
         $("verdictSub").textContent = "Unverified or non-standard behavior found; review decoded instructions before signing.";
       } else {
-        $("verdictTitle").textContent = "BLOCK — Signing Disabled by BlinkShield";
+        $("verdictTitle").textContent = T("tBlock");
         $("verdictSub").textContent = "Critical threat detected between claimed Blink text, bytecode, or CoinGecko truth.";
       }
 
@@ -778,6 +773,17 @@
       if (connectedPubkey) { $("walletScanInput").value = connectedPubkey; scanWallet(connectedPubkey); }
       else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
     });
+    function applyLang() {
+      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("tipsH").textContent = T("tipsH");
+      $("tipsList").innerHTML = TL("tips").map((x) => "<li>" + x + "</li>").join("");
+      if (currentReport) renderReport(currentReport);
+    }
+    const ls = document.createElement("select"); ls.id = "langSel"; ls.setAttribute("aria-label", "Language");
+    ls.innerHTML = BS_LANGS.map((l) => `<option value="${l}">${({en: "English", es: "Español", ru: "Русский", zh: "中文"})[l]}</option>`).join("");
+    ls.value = BS_LANG; ls.style.cssText = "margin-left:auto;padding:6px 8px;border-radius:8px";
+    ls.onchange = () => { BS_LANG = ls.value; localStorage.setItem("bs_lang", ls.value); applyLang(); };
+    (document.querySelector("header") || document.body).appendChild(ls);
+    applyLang();
     showHistory();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     loadHealth();

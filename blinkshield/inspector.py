@@ -50,6 +50,52 @@ def _extract_claimed_tokens(text_blob: str) -> list[tuple[float, str]]:
     return found
 
 
+
+SOL_MINT = "So11111111111111111111111111111111111111112"
+
+
+def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]], allow_network: bool) -> None:
+    """Можно ли продать токен из транзакции обратно: котировка Jupiter токен → SOL на ~$20 по цене CoinGecko.
+    Нет маршрута — CAUTION; потеря больше половины — BLOCK (скрытая комиссия или ловушка). Без сети — пропуск."""
+    mints = [m for m in ((report.get("transaction_analysis") or {}).get("token_mints") or []) if m and m != SOL_MINT]
+    if not allow_network or not mints:
+        return
+    from urllib.parse import urlencode
+    from .link_guard import safe_fetch_json
+    sol_price = (report.get("summary_metrics") or {}).get("sol_price_usd")
+    out = []
+    for m in mints[:3]:
+        f = market_facts.get(m) or {}
+        dec = f.get("decimals")
+        if dec is None:  # знаки после запятой берём из самой инструкции перевода токена
+            dec = next((i.get("details", {}).get("decimals") for i in (report.get("transaction_analysis") or {}).get("instructions", [])
+                        if (i.get("details") or {}).get("mint") == m and (i.get("details") or {}).get("decimals") is not None), None)
+        price = f.get("price_usd")
+        if not price or dec is None:
+            out.append({"mint": m, "checked": False, "reason": "no CoinGecko price to size a test sale"})
+            continue
+        q = urlencode({"inputMint": m, "outputMint": SOL_MINT, "amount": int(round(20 / price * 10 ** int(dec))), "slippageBps": 100})
+        try:
+            status, d = safe_fetch_json("https://lite-api.jup.ag/swap/v1/quote?" + q, timeout_s=8.0)
+            got = int(d["outAmount"]) / 1e9 * sol_price if (status == 200 and d.get("outAmount") and sol_price) else None
+        except Exception:
+            got = None
+        loss = round((20 - got) / 20 * 100, 1) if got is not None else None
+        out.append({"mint": m, "checked": True, "routable": got is not None, "loss_pct": loss})
+    report["exit_check"] = out
+    rs = report.setdefault("reasons", [])
+    for x in out:
+        if x.get("checked") and not x.get("routable"):
+            rs.append({"severity": "warning", "category": "cannot_sell_back",
+                       "message": "No route on Jupiter to sell this token back to SOL: you may not be able to exit."})
+            if report["verdict"] == "ALLOW":
+                report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+        elif x.get("loss_pct") is not None and x["loss_pct"] > 50:
+            rs.append({"severity": "critical", "category": "cannot_sell_back",
+                       "message": f"Selling $20 of this token back returns only {100 - x['loss_pct']:.0f}% of its CoinGecko value: hidden fee or trap."})
+            report["verdict"], report["traffic_light"] = "BLOCK", "RED"
+            report["risk_score"] = max(int(report.get("risk_score") or 0), 90)
+
 def _build_reasons_and_verdict(
     *,
     action_fields: dict[str, str],
@@ -364,6 +410,7 @@ def inspect_action_bundle(
         },
         "data_attribution": DATA_ATTRIBUTION,
     }
+    _exit_check(report, market_facts, allow_network)
     report["receipt"] = sign_report(report)
     return report
 
