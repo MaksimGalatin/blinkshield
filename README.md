@@ -5,8 +5,8 @@
 > **BlinkShield** inspects the Action, decodes the raw Solana bytecode, simulates balance changes on Mainnet RPC, verifies every price and mint against **CoinGecko**, blocks dangerous signing, and signs every verdict with **Ed25519 + ML-DSA-87 (FIPS 204)**.
 
 **Live App:** [https://blinkshield.vercel.app](https://blinkshield.vercel.app)  
-**Data by CoinGecko** (CoinGecko API & GeckoTerminal).  
-Built by **Maksim Galatin** (`CODE Eternal LLC`, `contact@codeofdigitaleternity.com`) for the **CoinGecko × Superteam Long Tail** hackathon — **Consumer Apps** track.  
+**Data by CoinGecko:** Data provided by [CoinGecko](https://www.coingecko.com) and on-chain pool data provided by [GeckoTerminal](https://www.geckoterminal.com).  
+Built during the hackathon (started 14 Dec 2026) by **Maksim Galatin** (`CODE Eternal LLC`, `contact@codeofdigitaleternity.com`) for the **CoinGecko × Superteam Long Tail** hackathon — **Consumer Apps** track.  
 MIT License.
 
 ---
@@ -63,7 +63,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 28 unit and end-to-end tests
+# 1. Run all 31 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
