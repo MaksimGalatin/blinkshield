@@ -35,8 +35,11 @@ def holdings(address: str) -> list[dict[str, Any]]:
         for acc in (res or {}).get("value") or []:
             info = (((acc.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info") or {}
             amt = float(((info.get("tokenAmount") or {}).get("uiAmount")) or 0)
-            if amt > 0:
-                out.append({"mint": info.get("mint"), "amount": amt, "program": "Token-2022" if prog.startswith("Tokenz") else "SPL Token"})
+            dlg = info.get("delegate")
+            if amt > 0 or dlg:
+                out.append({"mint": info.get("mint"), "amount": amt, "program": "Token-2022" if prog.startswith("Tokenz") else "SPL Token",
+                            "account": acc.get("pubkey"), "delegate": dlg,
+                            "delegated_amount": float(((info.get("delegatedAmount") or {}).get("uiAmount")) or 0) if dlg else 0})
     return out
 
 
@@ -56,7 +59,10 @@ def scan_wallet(address: str, *, max_tokens: int = 12, holdings_fn=holdings, fac
             status, say = "OK", "Listed with a market price on CoinGecko / GeckoTerminal."
         rows.append({"mint": h["mint"], "symbol": f.symbol, "name": f.name, "amount": h["amount"], "value_usd": value,
                      "listed_on_coingecko": f.listed_on_coingecko, "status": status, "plain_words": say, "program": h["program"]})
+    approvals = [{"mint": h["mint"], "token_account": h.get("account"), "delegate": h["delegate"], "amount": h.get("delegated_amount"),
+                  "how_to_revoke": f"spl-token revoke {h.get('account')}  (or use your wallet's revoke / token approvals screen)"}
+                 for h in hs if h.get("delegate")]
     order = {"CLONE": 0, "UNKNOWN": 1, "OK": 2}
     rows.sort(key=lambda r: (order[r["status"]], -(r["value_usd"] or 0)))
-    return {"address": address.strip(), "tokens_found": len(hs), "tokens_checked": len(rows), "rows": rows,
+    return {"address": address.strip(), "tokens_found": len(hs), "tokens_checked": len(rows), "rows": rows, "approvals": approvals,
             "data_attribution": "Data provided by CoinGecko (https://www.coingecko.com) · On-chain data provided by GeckoTerminal (https://www.geckoterminal.com)"}

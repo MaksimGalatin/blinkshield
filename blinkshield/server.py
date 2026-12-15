@@ -59,7 +59,7 @@ def _telegram_webhook(body_bytes: bytes, secret_header: str, send=None) -> tuple
     if chat is None:
         return 200, "application/json; charset=utf-8", b"{}"
     from .telegram_bot import answer_for
-    text = answer_for(msg.get("text") or msg.get("caption") or "")
+    text = answer_for(msg.get("text") or msg.get("caption") or "", lang=((msg.get("from") or {}).get("language_code") or "en"))
     payload = json.dumps({"chat_id": chat, "text": text, "disable_web_page_preview": True}).encode()
     if send is None:
         req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=payload, headers={"Content-Type": "application/json"})

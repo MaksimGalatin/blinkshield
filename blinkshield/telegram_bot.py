@@ -14,12 +14,49 @@ from typing import Any, Callable
 
 URL_RE = re.compile(r"(https?://\S+|solana-action:\S+|solana:\S+)", re.I)
 LIGHT = {"RED": "🔴 DANGER — do not sign", "YELLOW": "🟡 CAREFUL — read before signing", "GREEN": "🟢 SAFE — nothing dangerous found"}
+L10N = {
+    "es": {"RED": "🔴 PELIGRO — no firmes", "YELLOW": "🟡 CUIDADO — lee antes de firmar", "GREEN": "🟢 SEGURO — nada peligroso",
+           "help": "Envíame un enlace Blink o Solana Pay y te diré, antes de firmar, qué hace realmente. También reviso mensajes para firmar y direcciones de billetera.",
+           "lose": "Perderías"},
+    "ru": {"RED": "🔴 ОПАСНО — не подписывайте", "YELLOW": "🟡 ОСТОРОЖНО — прочитайте перед подписью", "GREEN": "🟢 БЕЗОПАСНО — опасного не найдено",
+           "help": "Пришлите ссылку Blink или Solana Pay — до подписи скажу, что она делает на самом деле. Проверяю и сообщения на подпись, и адреса кошельков.",
+           "lose": "Вы потеряли бы"},
+    "zh": {"RED": "🔴 危险 — 不要签名", "YELLOW": "🟡 小心 — 签名前请阅读", "GREEN": "🟢 安全 — 未发现危险",
+           "help": "发送 Blink 或 Solana Pay 链接，我会在你签名前告诉你它真正做什么。也可以检查待签名消息和钱包地址。",
+           "lose": "你将损失"},
+}
+WALLET_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 
 
-def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = None, inspect_msg: Callable[..., dict[str, Any]] | None = None) -> str:
-    """Текст ответа на одно сообщение. Ссылка — проверка Blink; длинный текст без ссылки — проверка сообщения на подпись."""
+def _wallet_answer(addr: str, scan=None) -> str:
+    if scan is None:
+        from .wallet import scan_wallet as scan
+    r = scan(addr)
+    lines = [f"Wallet {addr[:4]}…{addr[-4:]}: {r['tokens_found']} token account(s)."]
+    for a in r.get("approvals") or []:
+        lines.append(f"⚠️ {a['delegate'][:6]}… can spend up to {a['amount']:g} of token {str(a['mint'])[:6]}… — revoke: {a['how_to_revoke']}")
+    for x in r.get("rows") or []:
+        if x["status"] != "OK":
+            lines.append(f"• {x['status']} {x.get('symbol') or '?'}: {x['plain_words']}")
+    if len(lines) == 1:
+        lines.append("🟢 No token approvals and no clones or unpriced tokens among the checked tokens.")
+    return "\n".join(lines)[:4000]
+
+
+def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = None, inspect_msg: Callable[..., dict[str, Any]] | None = None,
+               lang: str = "en", scan=None) -> str:
+    """Текст ответа на одно сообщение. Ссылка — проверка Blink; адрес кошелька — его разрешения и токены;
+    длинный текст без ссылки — проверка сообщения на подпись."""
     text = (text or "").strip()
+    loc = L10N.get((lang or "en")[:2], {})
+    if text and WALLET_RE.match(text):
+        try:
+            return _wallet_answer(text, scan)
+        except Exception as exc:
+            return f"🟡 Could not read this wallet: {str(exc)[:160]}"
     if not text or text.startswith("/start") or text.startswith("/help"):
+        if loc:
+            return loc["help"] + "\nhttps://blinkshield.vercel.app"
         return ("Send me a Blink or Solana Pay link and I will tell you, before you sign, what it really does.\n"
                 "Paste a message your wallet asks you to sign and I will check it too.\nhttps://blinkshield.vercel.app")
     m = URL_RE.search(text)
@@ -34,12 +71,12 @@ def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = Non
             rep = inspect_msg(text)
     except Exception as exc:  # небезопасная ссылка, сеть, разбор — человеку понятная причина
         return f"🔴 I could not check this safely: {str(exc)[:200]}\nDo not sign it until it can be checked."
-    lines = [LIGHT.get(rep.get("traffic_light"), rep.get("verdict", "?")), ""]
+    lines = [loc.get(rep.get("traffic_light")) or LIGHT.get(rep.get("traffic_light"), rep.get("verdict", "?")), ""]
     for r in [x for x in rep.get("reasons") or [] if x.get("severity") != "info"][:4] or (rep.get("reasons") or [])[:1]:
         lines.append("• " + str(r.get("message", ""))[:300])
     sm = rep.get("summary_metrics") or {}
     if rep.get("verdict") == "BLOCK" and sm.get("sol_outflow_usd"):
-        lines.append(f"\nYou would lose ${float(sm['sol_outflow_usd']):.2f} ({sm.get('sol_outflow')} SOL).")
+        lines.append(f"\n{loc.get('lose', 'You would lose')} ${float(sm['sol_outflow_usd']):.2f} ({sm.get('sol_outflow')} SOL).")
     sha = (rep.get("receipt") or {}).get("sha256")
     if sha:
         lines.append(f"\nSigned receipt: {sha[:16]}…")

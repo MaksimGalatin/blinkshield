@@ -71,6 +71,21 @@ def _exit_check(report: dict[str, Any], market_facts: dict[str, dict[str, Any]],
         if h and _registrable(h) in KNOWN:
             report.setdefault("reasons", []).append({"severity": "info", "category": "known_project_domain",
                 "message": f"The link is served by {_registrable(h)}, a well-known Solana project. BlinkShield still checks what it asks you to sign."})
+        elif h and allow_network and not h.endswith(("vercel.app", "localhost")) and not h.replace(".", "").isdigit():
+            from .extras import domain_age_days
+            age = domain_age_days(_registrable(h))
+            if age is not None and age < 30:
+                report.setdefault("reasons", []).append({"severity": "warning", "category": "new_domain",
+                    "message": f"The link's site {_registrable(h)} was registered {age} days ago: phishing sites are usually brand new."})
+                if report.get("verdict") == "ALLOW":
+                    report["verdict"], report["traffic_light"] = "CAUTION", "YELLOW"
+    try:
+        from .extras import program_labels
+        ids = [i.get("program_id") for i in ((report.get("transaction_analysis") or {}).get("instructions") or []) if i.get("program_id")]
+        if ids:
+            report["program_labels"] = program_labels(ids, allow_network=allow_network)
+    except Exception:
+        pass
     mints = [m for m in ((report.get("transaction_analysis") or {}).get("token_mints") or []) if m and m != SOL_MINT]
     if not allow_network or not mints:
         return

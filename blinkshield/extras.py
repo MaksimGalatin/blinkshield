@@ -181,3 +181,47 @@ class RateLimiter:
             for k in list(self.hits)[:2500]:
                 self.hits.pop(k, None)
         return True
+
+
+# ---------- возраст домена ----------
+_AGE_CACHE: dict[str, int | None] = {}
+
+
+def domain_age_days(domain: str, fetch=None) -> int | None:
+    """Сколько дней назад зарегистрирован домен (RDAP через rdap.org). Нет ответа — None, ничего не придумываем."""
+    if domain in _AGE_CACHE:
+        return _AGE_CACHE[domain]
+    age = None
+    try:
+        if fetch is None:
+            import urllib.request
+            with urllib.request.urlopen(urllib.request.Request(f"https://rdap.org/domain/{domain}", headers={"Accept": "application/rdap+json"}), timeout=8) as r:
+                d = json.loads(r.read(262144))
+        else:
+            d = fetch(domain)
+        reg = next((e.get("eventDate") for e in d.get("events") or [] if e.get("eventAction") == "registration"), None)
+        if reg:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(reg.replace("Z", "+00:00"))).days
+    except Exception:
+        age = None
+    _AGE_CACHE[domain] = age
+    return age
+
+
+# ---------- понятные имена программ ----------
+_JUP: dict[str, str] = {}
+
+
+def program_labels(ids: list[str], *, allow_network: bool = True) -> dict[str, str]:
+    """Имя программы вместо адреса: свои известные + реестр площадок Jupiter (program-id-to-label). Неизвестная — «unknown program»."""
+    from .solana_tx import KNOWN_PROGRAM_NAMES
+    global _JUP
+    if allow_network and not _JUP:
+        try:
+            from .link_guard import safe_fetch_json
+            st, d = safe_fetch_json("https://lite-api.jup.ag/swap/v1/program-id-to-label", timeout_s=8.0)
+            if st == 200 and isinstance(d, dict):
+                _JUP = {str(k): str(v) for k, v in d.items()}
+        except Exception:
+            pass
+    return {i: KNOWN_PROGRAM_NAMES.get(i) or _JUP.get(i) or "unknown program" for i in dict.fromkeys(ids)}
