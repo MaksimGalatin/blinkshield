@@ -211,7 +211,7 @@ def corrupt_pq_signature(body: dict[str, Any]) -> dict[str, Any]:
     receipt = tampered.get("receipt") or {}
     sig_b64 = receipt.get("pq_signature_b64")
     if not sig_b64:
-        raise ValueError("В квитанции отсутствует постквантовая подпись pq_signature_b64.")
+        raise ValueError("The receipt has no post-quantum signature (pq_signature_b64).")
     raw = bytearray(base64.b64decode(sig_b64))
     raw[len(raw) // 2] ^= 0x01
     receipt["pq_signature_b64"] = base64.b64encode(bytes(raw)).decode("ascii")

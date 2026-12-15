@@ -92,7 +92,7 @@ def _decode_message_and_version(tx_base64: str) -> tuple[str, Any]:
     try:
         raw = base64.b64decode((tx_base64 or "").strip(), validate=True)
     except Exception as exc:
-        raise ValueError(f"Некорректная base64-кодировка транзакции: {exc}") from exc
+        raise ValueError(f"The transaction is not valid base64: {exc}") from exc
 
     # Пробуем сначала VersionedTransaction (поддерживает и Legacy, и v0), затем Legacy Transaction
     try:

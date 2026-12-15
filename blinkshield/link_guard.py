@@ -33,7 +33,7 @@ def unwrap_blink_url(raw_url: str) -> NormalizedBlinkTarget:
     """Извлекает реальный HTTPS Action URL из ссылок вида dial.to/?action=..., solana-action: или прямого URL."""
     cleaned = (raw_url or "").strip()
     if not cleaned:
-        raise UnsafeLinkError("Пустая ссылка Blink / Action.")
+        raise UnsafeLinkError("The Blink / Action link is empty.")
 
     original = cleaned
     unwrapped = False
@@ -57,9 +57,9 @@ def unwrap_blink_url(raw_url: str) -> NormalizedBlinkTarget:
             f"Разрешён только защищённый протокол HTTPS для внешних Blinks (получен '{final.scheme or 'none'}')."
         )
     if not final.hostname:
-        raise UnsafeLinkError("В ссылке отсутствует корректное доменное имя.")
+        raise UnsafeLinkError("The link has no valid domain name.")
     if final.username or final.password:
-        raise UnsafeLinkError("Запрещены учётные данные (user:pass@) внутри URL.")
+        raise UnsafeLinkError("Links with a login and password inside (user:pass@) are not allowed.")
 
     return NormalizedBlinkTarget(
         original_url=original,
@@ -96,17 +96,17 @@ def assert_safe_public_url(url: str) -> str:
     """Проверяет URL по схеме HTTPS и резолвит DNS, отсекая любые внутренние и локальные адреса."""
     parsed = urlparse(url)
     if parsed.scheme.lower() != "https" or not parsed.hostname:
-        raise UnsafeLinkError("Допустимы только корректные публичные HTTPS-адреса.")
+        raise UnsafeLinkError("Only public HTTPS links can be checked.")
 
     host = parsed.hostname.lower()
     if host in {"localhost", "localhost.localdomain", "metadata.google.internal"} or host.endswith(".local"):
-        raise UnsafeLinkError(f"Внутренний хост '{host}' заблокирован SSRF-защитой.")
+        raise UnsafeLinkError(f"'{host}' is an internal address, not a public site, so it was not opened.")
 
     # Проверяем прямой IP-адрес, если хост задан числом
     try:
         ip_literal = ipaddress.ip_address(host)
         if _is_forbidden_ip(ip_literal):
-            raise UnsafeLinkError(f"Запрещённый внутренний IP-адрес: {host}")
+            raise UnsafeLinkError(f"Internal IP address, not opened: {host}")
         return url
     except ValueError:
         pass
@@ -115,16 +115,16 @@ def assert_safe_public_url(url: str) -> str:
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
-        raise UnsafeLinkError(f"Не удалось разрешить домен '{host}': {exc}") from exc
+        raise UnsafeLinkError(f"The site '{host}' was not found: {exc}") from exc
 
     if not infos:
-        raise UnsafeLinkError(f"Домен '{host}' не вернул ни одного IP-адреса.")
+        raise UnsafeLinkError(f"The site '{host}' has no IP address.")
 
     for info in infos:
         ip_str = info[4][0].split("%", 1)[0]
         ip_obj = ipaddress.ip_address(ip_str)
         if _is_forbidden_ip(ip_obj):
-            raise UnsafeLinkError(f"Домен '{host}' указывает на запрещённый адрес {ip_str}.")
+            raise UnsafeLinkError(f"The site '{host}' points to an internal address {ip_str}, so it was not opened.")
 
     return url
 
@@ -150,7 +150,7 @@ def safe_fetch_json(
         for chunk in resp.iter_bytes():
             buf.extend(chunk)
             if len(buf) > MAX_RESPONSE_BYTES:
-                raise UnsafeLinkError(f"Ответ сервера превышает лимит {MAX_RESPONSE_BYTES} байт.")
+                raise UnsafeLinkError(f"The server answer is larger than {MAX_RESPONSE_BYTES} bytes.")
         return bytes(buf)
 
     with httpx.Client(timeout=timeout_s, follow_redirects=False, headers=headers) as client:
@@ -171,9 +171,9 @@ def safe_fetch_json(
         try:
             data = json.loads(raw)
         except Exception as exc:
-            raise ValueError(f"Endpoint вернул невалидный JSON (HTTP {resp.status_code}).") from exc
+            raise ValueError(f"This link did not return a Solana Action (HTTP {resp.status_code}, not JSON).") from exc
         if not isinstance(data, dict):
-            raise ValueError("Solana Action endpoint должен возвращать JSON-объект.")
+            raise ValueError("This link did not return a Solana Action (a JSON object was expected).")
         return resp.status_code, data
 
 

@@ -579,7 +579,7 @@ def inspect_demo_scenario(
 ) -> dict[str, Any]:
     """Инспектирует один из встроенных живых сценариев Blink через реальные транзакции solders."""
     if slug not in ACTION_SCENARIOS:
-        raise ValueError(f"Неизвестный сценарий '{slug}'. Доступные: {', '.join(ACTION_SCENARIOS)}")
+        raise ValueError(f"Unknown scenario '{slug}'. Available: {', '.join(ACTION_SCENARIOS)}")
     sc = ACTION_SCENARIOS[slug]
     acct = (wallet_address or DEFAULT_DEMO_USER).strip()
     Pubkey.from_string(acct)
@@ -650,7 +650,7 @@ def inspect_blink_url(
             )
 
     if not allow_network:
-        raise RuntimeError("Внешние HTTP-запросы отключены в офлайн-режиме.")
+        raise RuntimeError("External requests are disabled in offline mode.")
 
     resolved_action_url = target.action_url
     try:
@@ -663,7 +663,7 @@ def inspect_blink_url(
         resolved_action_url = mapped_url
         status_get, action_json = safe_fetch_json(resolved_action_url, method="GET")
     if status_get >= 400:
-        raise ValueError(f"Action GET вернул ошибку HTTP {status_get}.")
+        raise ValueError(f"The Action link answered with HTTP {status_get}.")
 
     # Определяем целевой URL для POST-запроса (из links.actions[0].href или сам resolved_action_url)
     post_href = resolved_action_url
@@ -734,7 +734,7 @@ def inspect_blink_url(
 
     status_post, post_data = safe_fetch_json(post_href, method="POST", json_body=post_body)
     if status_post >= 400:
-        raise ValueError(f"Action POST {post_href} вернул HTTP {status_post}: {post_data.get('message') or post_data}")
+        raise ValueError(f"The Action {post_href} answered with HTTP {status_post}: {post_data.get('message') or post_data}")
 
     if str(post_data.get("type") or "").lower() == "message":   # Actions 2.4: Blink просит подписать сообщение
         from .extras import inspect_sign_message
@@ -746,7 +746,7 @@ def inspect_blink_url(
         return rep
     tx_b64 = post_data.get("transaction")
     if not tx_b64 or not isinstance(tx_b64, str):
-        raise ValueError("Ответ Action POST не содержит base64 поля 'transaction'.")
+        raise ValueError("The Action answer has no 'transaction' field.")
 
     return inspect_action_bundle(
         source_url=resolved_action_url,

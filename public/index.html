@@ -244,7 +244,7 @@
         <div class="input-row">
           <input id="blinkUrlInput" class="url-input" type="text"
                  placeholder="Paste Solana Blink URL (https://..., solana-action:..., or https://dial.to/?action=...)"
-                 value="https://blinkshield.local/api/actions/drainer-airdrop" />
+                 value="https://blinkshield.vercel.app/api/actions/drainer-airdrop" />
           <button id="inspectBtn" class="btn-primary" type="button">Inspect Before Signing</button>
         </div>
       </div>
@@ -617,13 +617,13 @@
 
       if (rep.verdict === "ALLOW") {
         $("verdictTitle").textContent = T("tAllow");
-        $("verdictSub").textContent = "No malicious instructions, no token clones, and market values align with CoinGecko.";
+        $("verdictSub").textContent = T("subAllow");
       } else if (rep.verdict === "CAUTION") {
         $("verdictTitle").textContent = T("tCaution");
-        $("verdictSub").textContent = "Unverified or non-standard behavior found; review decoded instructions before signing.";
+        $("verdictSub").textContent = T("subCaution");
       } else {
         $("verdictTitle").textContent = T("tBlock");
-        $("verdictSub").textContent = "Critical threat detected between claimed Blink text, bytecode, or CoinGecko truth.";
+        $("verdictSub").textContent = T("subBlock");
       }
 
       const gateBtn = $("walletGateBtn");
@@ -886,9 +886,10 @@
         ? "<table tabindex=\"0\"><tbody>" + rows.map((r) => "<tr><td>" + esc(r[0]) + "</td><td><b>" + esc(r[1]) + "</b></td><td>" + esc(r[2]) + "</td></tr>").join("") + "</tbody></table>"
         : "<p class=\"small-note\">" + esc(T("chNone")) + "</p>");
       const cats = new Set((rep.reasons || []).map((r) => r.category)), tips = TL("tips") || [];
-      const k = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow") ? 0 : cats.has("token_clone_or_homoglyph") || cats.has("lookalike_domain") ? 1
+      const k = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow") ? 0 : cats.has("token_clone_or_homoglyph") ? 1
               : cats.has("token_delegate_approval") ? 2 : cats.has("authority_hijack") || cats.has("account_owner_hijack") ? 3 : cats.has("prompt_injection_or_obfuscation") ? 4 : -1;
-      $("tipBox").innerHTML = k >= 0 && tips[k] ? "<b>" + esc(T("tipH")) + ":</b> " + tips[k] : "";
+      const tip = cats.has("lookalike_domain") ? T("tipSite") : k >= 0 ? tips[k] : "";   // похожий сайт — свой совет, а не про похожий токен
+      $("tipBox").innerHTML = tip ? "<b>" + esc(T("tipH")) + ":</b> " + tip : "";
     }
     // картинка-вердикт 1200×630 для пересылки в чат или соцсеть
     $("imgBtn").addEventListener("click", () => {

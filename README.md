@@ -70,7 +70,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 71 unit and end-to-end tests
+# 1. Run all 74 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
@@ -89,7 +89,7 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `71 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+- **`pytest -v`:** `74 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
 
 ## Live External Blink Sweep (14 Dec 2026)
 
@@ -133,7 +133,7 @@ A check report is evidence; sometimes it must go to one helper only (a support d
 ## How this differs from similar tools
 
 - **Phantom's built-in transaction previews (Blowfish)** protect people inside Phantom and show what a transaction changes. BlinkShield works *before* a Blink reaches any wallet — from a link, a QR photo, a pasted message or a Telegram chat — explains the risk in plain words in four languages with the dollar amount at stake, and leaves a signed receipt anyone can verify. It also covers what previews often do not: a sign-in message for another site, a seed-phrase request, a look-alike domain blocked before any network request, the rate against Jupiter, and CoinGecko's own token card.
-- **[BlinkGuard](https://github.com/Abm32/BlinkGuard)** (Dec 2025) simulates Blink transactions and keeps a list of bad URLs; **[SafeBlink](https://addons.mozilla.org/firefox/addon/safeblink/)** is a browser add-on. BlinkShield adds CoinGecko market truth (listing, price, clones, honeypot), the sell-back test through Jupiter, Token-2022 extension checks, newcomer-first explanations and post-quantum signed receipts, with 71 tests in CI.
+- **[BlinkGuard](https://github.com/Abm32/BlinkGuard)** (Dec 2025) simulates Blink transactions and keeps a list of bad URLs; **[SafeBlink](https://addons.mozilla.org/firefox/addon/safeblink/)** is a browser add-on. BlinkShield adds CoinGecko market truth (listing, price, clones, honeypot), the sell-back test through Jupiter, Token-2022 extension checks, newcomer-first explanations and post-quantum signed receipts, with 74 tests in CI.
 
 ## Limits, stated plainly
 
