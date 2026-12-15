@@ -116,6 +116,10 @@ Observed `blinkshield benchmark` output:
 
 ---
 
+## Post-quantum encryption
+
+A check report is evidence; sometimes it must go to one helper only (a support desk, a lawyer, a family member). `python -m blinkshield.pqseal` encrypts it for one reader with **X25519 + ML-KEM-1024 (FIPS 203) → AES-256-GCM**: `keygen`, `seal report.json helper.public.json`, `open`. Any changed byte makes it fail to open (tested).
+
 ## How this differs from similar tools
 
 - **Phantom's built-in transaction previews (Blowfish)** protect people inside Phantom and show what a transaction changes. BlinkShield works *before* a Blink reaches any wallet — from a link, a QR photo, a pasted message or a Telegram chat — explains the risk in plain words in four languages with the dollar amount at stake, and leaves a signed receipt anyone can verify. It also covers what previews often do not: a sign-in message for another site, a seed-phrase request, a look-alike domain blocked before any network request, the rate against Jupiter, and CoinGecko's own token card.
