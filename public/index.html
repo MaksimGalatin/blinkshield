@@ -117,7 +117,7 @@
     .verdict-banner.YELLOW { background: var(--yellow-bg); border-color: var(--yellow); }
     .verdict-banner.RED { background: var(--red-bg); border-color: var(--red); }
     .pqv button { cursor: pointer; margin: 8px 8px 0 0; padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border, #2a3442); background: var(--panel-2); color: inherit; font: inherit; font-size: 14px; font-weight: 600; }
-    .pqv-out { margin-top: 8px; font-size: 13px; } .pqv-verdict.ok { color: #6ee7b7; font-weight: 700; } .pqv-verdict.bad { color: #fca5a5; font-weight: 700; } .pqv-note { opacity: .85; } html.bs-light .pqv-verdict.ok { color: #065f46; } html.bs-light .pqv-verdict.bad { color: #b91c1c; }
+    .pqv-out { margin-top: 8px; font-size: 13px; } .pqv-out ul { list-style: none; padding-left: 0; } .pqv-verdict.ok { color: #6ee7b7; font-weight: 700; } .pqv-verdict.bad { color: #fca5a5; font-weight: 700; } .pqv-note { opacity: .85; } html.bs-light .pqv-verdict.ok { color: #065f46; } html.bs-light .pqv-verdict.bad { color: #b91c1c; }
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
     .plain-h { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
@@ -188,7 +188,7 @@
     .mono-box {
       background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-x: auto;
-      word-break: break-all; color: #cbd5e1;
+      overflow-wrap: anywhere; color: #cbd5e1;
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -454,7 +454,7 @@
       empty: "Inspect a Blink first, then verify its receipt here."}));
   </script>
   <script>
-    let currentReport = null;
+    let currentReport = null, lastPqvReport = null;
     let connectedPubkey = null;
 
     const $ = (id) => document.getElementById(id);
@@ -520,7 +520,7 @@
         }
         currentReport = data;
         renderReport(data);
-        $("statusMsg").textContent = `Inspection complete at ${data.inspected_at} (${data.receipt?.scheme || "signed"}).`;
+        $("statusMsg").textContent = T("done", {t: data.inspected_at, s: data.receipt?.scheme || "signed"});
       } catch (err) {
         $("statusMsg").innerHTML = `<span style="color:#fca5a5;">Request failed: ${esc(err.message)}</span>`;
       }
@@ -603,6 +603,7 @@
                                          : `<li class="small-note no-num">${T("hisNo")}</li>`;
     }
     function renderReport(rep) {
+      const old = document.querySelector("#pqvBrowser .pqv-out"); if (old && rep !== lastPqvReport) { old.innerHTML = ""; } lastPqvReport = rep;   // новая проверка — старый ответ о подписи убираем
       $("resultArea").classList.remove("hidden");
       const banner = $("verdictBanner");
       banner.className = `verdict-banner ${rep.traffic_light}`;
@@ -934,7 +935,8 @@
     ls.innerHTML = BS_LANGS.map((l) => `<option value="${l}">${({en: "English", es: "Español", ru: "Русский", zh: "中文"})[l]}</option>`).join("");
     ls.value = BS_LANG; ls.style.cssText = "margin-left:auto;padding:8px 10px;border-radius:10px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);font:inherit;font-size:14px";
     ls.onchange = () => { BS_LANG = ls.value; localStorage.setItem("bs_lang", ls.value); applyLang(); };
-    (document.querySelector("header") || document.body).appendChild(ls);
+    const tools = document.createElement("div"); tools.id = "hdrTools"; tools.style.cssText = "display:flex;gap:8px;align-items:center;margin-left:auto"; tools.appendChild(ls);
+    (document.querySelector("header") || document.body).appendChild(tools);
     applyLang();
     // QR с фото: jsQR читает картинку в браузере; ссылку solana:https://… (запрос транзакции Solana Pay) или Blink проверяем как обычно
     $("qrPickBtn").addEventListener("click", () => $("qrFile").click());
@@ -997,7 +999,7 @@
     // Крупный шрифт и светлая тема — для тех, кому так легче читать; выбор запоминается
     const big = document.createElement("button"); big.type = "button"; big.textContent = "A+"; big.setAttribute("aria-label", "Larger text");
     const lite = document.createElement("button"); lite.type = "button"; lite.textContent = "☀"; lite.setAttribute("aria-label", "Light theme");
-    [big, lite].forEach((b) => { b.style.cssText = "margin-left:6px;padding:6px 10px;border-radius:8px"; (document.querySelector("header") || document.body).appendChild(b); });
+    [big, lite].forEach((b) => { b.style.cssText = "margin-left:6px;padding:6px 10px;border-radius:8px"; document.getElementById("hdrTools").appendChild(b); });
     const applyPrefs = () => { document.documentElement.classList.toggle("bs-big", localStorage.getItem("bs_big") === "1");
                                document.documentElement.classList.toggle("bs-light", localStorage.getItem("bs_light") === "1");
                                const isLight = localStorage.getItem("bs_light") === "1";
