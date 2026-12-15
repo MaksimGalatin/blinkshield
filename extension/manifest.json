@@ -1,9 +1,24 @@
 {
   "manifest_version": 3,
   "name": "BlinkShield — check Solana links before you sign",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Adds a 'Check with BlinkShield' badge next to Solana Blink and Action links on any page. Read-only: no wallet access, no data collection.",
   "permissions": [],
-  "content_scripts": [{"matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle"}],
-  "icons": {"192": "icon-192.png"}
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "192": "icon-192.png"
+  },
+  "host_permissions": [
+    "https://blinkshield.vercel.app/*"
+  ]
 }

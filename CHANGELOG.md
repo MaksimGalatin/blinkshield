@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0 — 15 Dec 2026
+- What changes in your wallet, program names, verdict picture, live camera QR, matching tip, wallet approvals with revoke command, new-domain warning, extension shows the verdict, post-quantum ML-KEM-1024 encryption of reports.
+
 ## 1.3.0 — 15 Dec 2026
 - CoinGecko on-chain token card for every token in a transaction: honeypot, developer holding, top-10 wallets, GT Score — in plain words, four languages.
 

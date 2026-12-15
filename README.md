@@ -116,6 +116,16 @@ Observed `blinkshield benchmark` output:
 
 ---
 
+## Newcomer tools added on 15 Dec
+
+- **What changes in your wallet** — SOL from the Mainnet simulation (or the decoded instructions) and every token transfer or approval, in one small table.
+- **Program names** — each step shows the program by name (System, SPL Token, Jupiter…, from Jupiter's program registry) instead of an address.
+- **Save the verdict as a picture** (1200×630) to send to a friend or a group chat; **scan a QR with the phone camera** live, not only from a photo.
+- **How to spot this next time** — the tip that matches the main reason of the verdict.
+- **Check my wallet** now lists **token approvals**: who can spend your tokens and the exact `spl-token revoke` command.
+- **New-domain warning** — a Blink served from a domain registered less than 30 days ago is CAREFUL (RDAP).
+- **Browser extension 0.2** — the badge next to a Blink link shows the verdict itself (up to 5 checks per page).
+
 ## Post-quantum encryption
 
 A check report is evidence; sometimes it must go to one helper only (a support desk, a lawyer, a family member). `python -m blinkshield.pqseal` encrypts it for one reader with **X25519 + ML-KEM-1024 (FIPS 203) → AES-256-GCM**: `keygen`, `seal report.json helper.public.json`, `open`. Any changed byte makes it fail to open (tested).

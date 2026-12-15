@@ -316,12 +316,15 @@
         <div id="plainText"></div>
         <div id="plainDo" class="plain-do"></div>
         <div id="plainSteps" class="plain-steps"></div>
+        <div id="changesBox" class="plain-steps"></div>
+        <div id="tipBox" class="plain-do" style="font-weight:400"></div>
         <div id="signedBox" class="plain-steps hidden"><div class="plain-h" id="signedH" style="margin-top:12px"></div><ol id="signedList"></ol></div>
         <button id="shareCheckBtn" type="button" class="share-check hidden">Copy a link to this check</button>
         <button id="eliBtn" type="button" class="share-check">Explain it even simpler</button>
         <div id="eliText" class="plain-do" style="font-weight:400"></div>
         <button id="speakBtn" type="button" class="share-check">🔊 Read aloud</button>
         <button id="printBtn" type="button" class="share-check">Save the check as PDF</button>
+        <button id="imgBtn" type="button" class="share-check">Save the verdict as a picture</button>
       </div>
 
       <div class="metrics-grid" id="metricsGrid"></div>
@@ -397,6 +400,8 @@
       <div class="section-title"><span>Check a QR code (Solana Pay or Blink)</span></div>
       <label for="qrFile" class="small-note">Take a photo of the QR code or pick a screenshot. It is read in your browser; only the link inside is checked.</label><br>
       <input id="qrFile" style="max-width:100%;width:100%" type="file" accept="image/*" capture="environment" aria-label="Photo of a QR code">
+      <button id="camBtn" type="button" class="share-check">Scan with the camera</button>
+      <video id="camVideo" playsinline muted style="display:none;width:100%;max-width:420px;border-radius:12px;margin-top:8px"></video>
       <div id="qrOut" class="small-note" aria-live="polite"></div>
     </section>
     <section class="card" style="margin-top:16px">
@@ -420,7 +425,7 @@
     </section>
 
     <footer>
-      <div class="small-note"><a href="https://t.me/blinkshield_bot">Telegram bot @blinkshield_bot</a> · BlinkShield v1.3.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
+      <div class="small-note"><a href="https://t.me/blinkshield_bot">Telegram bot @blinkshield_bot</a> · BlinkShield v1.4.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
       <div>
         <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
         <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
@@ -575,7 +580,7 @@
       const ins = ((rep.transaction_analysis || {}).instructions) || [];
       if (!ins.length) { $("plainSteps").innerHTML = ""; return; }
       $("plainSteps").innerHTML = '<div class="plain-h" style="margin-top:12px">' + T("stepsH") + '</div><ol>' +
-        ins.map((i) => `<li class="${esc(i.risk_level || "")}">${esc(plainStep(i))}</li>`).join("") + "</ol>";
+        ins.map((i) => `<li class="${esc(i.risk_level || "")}">${esc(plainStep(i))}${(rep.program_labels || {})[i.program_id] ? ` <span class="small-note">· ${esc(rep.program_labels[i.program_id])}</span>` : ""}</li>`).join("") + "</ol>";
     }
 
     function saveHistory(rep) {
@@ -598,6 +603,7 @@
       $("riskScoreVal").textContent = `${rep.risk_score} / 100`;
       plainWords(rep);
       renderSteps(rep);
+      renderChanges(rep);
       const mm = rep.summary_metrics || {};
       const lose = rep.verdict === "BLOCK" && Number(mm.sol_outflow_usd || 0) > 0;
       $("loseBox").classList.toggle("hidden", !lose);
@@ -856,18 +862,57 @@
       try {
         const r = await fetch("/api/wallet?address=" + encodeURIComponent(addr)); const d = await r.json();
         if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
-        $("walletScanOut").innerHTML = `<p>${d.tokens_found} token(s) found, ${d.tokens_checked} checked.</p>` + (d.rows.length ? "<ol>" + d.rows.map((x) =>
+        const ap = d.approvals || [];
+        $("walletScanOut").innerHTML = (ap.length ? `<p><b>⚠ ${esc(T("approvalsH"))}</b></p><ol>` + ap.map((a) => `<li>${esc(String(a.delegate).slice(0, 6))}… → ${esc(a.amount)} · <code>${esc(a.how_to_revoke)}</code></li>`).join("") + "</ol>" : `<p>${esc(T("noApprovals"))}</p>`) +
+          `<p>${d.tokens_found} token(s) found, ${d.tokens_checked} checked.</p>` + (d.rows.length ? "<ol>" + d.rows.map((x) =>
           `<li><span class="tag ${x.status === "CLONE" ? "critical" : x.status === "UNKNOWN" ? "warning" : "safe"}">${esc(x.status)}</span> <b>${esc(x.symbol || "?")}</b> ${esc(x.amount)}${x.value_usd != null ? " ≈ $" + esc(x.value_usd) : ""} — ${esc(x.plain_words)} <span class="small-note">${esc(String(x.mint).slice(0, 4) + "…" + String(x.mint).slice(-4))}</span></li>`).join("") + "</ol>" : "<p>No tokens other than SOL.</p>")
           + `<div class="small-note">${esc(d.data_attribution)}</div>`;
       } catch (e) { $("walletScanOut").textContent = "Could not check this wallet: " + e.message; }
     }
     $("walletScanBtn").addEventListener("click", () => scanWallet($("walletScanInput").value));
+    // «Что изменится в кошельке»: SOL по симуляции (или по разбору инструкций), токены — по инструкциям
+    function renderChanges(rep) {
+      const sim = ((rep.transaction_analysis || {}).simulation) || {}, w = rep.wallet_address, rows = [];
+      const mine = (sim.sol_balance_changes || []).find((x) => x.account === w);
+      const m = rep.summary_metrics || {};
+      if (mine && mine.delta_sol) rows.push([T("chSol"), (mine.delta_sol > 0 ? "+" : "") + mine.delta_sol + " SOL", mine.delta_sol < 0 ? T("chOut") : T("chIn")]);
+      else if (Number(m.sol_outflow || 0) > 0) rows.push([T("chSol"), "−" + m.sol_outflow + " SOL" + (m.sol_outflow_usd ? " (≈ $" + Number(m.sol_outflow_usd).toFixed(2) + ")" : ""), T("chOut")]);
+      for (const i of ((rep.transaction_analysis || {}).instructions || [])) {
+        const d = i.details || {};
+        if (i.kind === "token_transfer") rows.push([shortAddr(d.mint), "−" + (d.ui_amount ?? "?"), T("chOut")]);
+        if (i.kind === "token_approve_delegate") rows.push([shortAddr(d.mint), d.unlimited_like ? T("sAll") : (d.ui_amount ?? "?"), T("sDelegate", {who: shortAddr(d.delegate), amount: ""}).trim()]);
+      }
+      $("changesBox").innerHTML = '<div class="plain-h" style="margin-top:12px">' + esc(T("changesH")) + "</div>" + (rows.length
+        ? "<table tabindex=\"0\"><tbody>" + rows.map((r) => "<tr><td>" + esc(r[0]) + "</td><td><b>" + esc(r[1]) + "</b></td><td>" + esc(r[2]) + "</td></tr>").join("") + "</tbody></table>"
+        : "<p class=\"small-note\">" + esc(T("chNone")) + "</p>");
+      const cats = new Set((rep.reasons || []).map((r) => r.category)), tips = TL("tips") || [];
+      const k = cats.has("bait_and_switch_drainer") || cats.has("large_unexplained_sol_outflow") ? 0 : cats.has("token_clone_or_homoglyph") || cats.has("lookalike_domain") ? 1
+              : cats.has("token_delegate_approval") ? 2 : cats.has("authority_hijack") || cats.has("account_owner_hijack") ? 3 : cats.has("prompt_injection_or_obfuscation") ? 4 : -1;
+      $("tipBox").innerHTML = k >= 0 && tips[k] ? "<b>" + esc(T("tipH")) + ":</b> " + tips[k] : "";
+    }
+    // картинка-вердикт 1200×630 для пересылки в чат или соцсеть
+    $("imgBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const r = currentReport, c = document.createElement("canvas"); c.width = 1200; c.height = 630; const x = c.getContext("2d");
+      const col = {RED: "#b91c1c", YELLOW: "#b45309", GREEN: "#047857"}[r.traffic_light] || "#334155";
+      x.fillStyle = "#0b1220"; x.fillRect(0, 0, 1200, 630); x.fillStyle = col; x.fillRect(0, 0, 1200, 150);
+      x.fillStyle = "#fff"; x.font = "bold 64px system-ui, sans-serif"; x.fillText(T(({RED: "DANGER", YELLOW: "CAREFUL", GREEN: "SAFE"})[r.traffic_light] || r.verdict), 50, 100);
+      x.font = "28px system-ui, sans-serif"; x.fillText("BlinkShield · " + (r.inspected_at || ""), 640, 95);
+      const m = r.summary_metrics || {}; let y = 220;
+      if (r.verdict === "BLOCK" && m.sol_outflow_usd) { x.font = "bold 44px system-ui, sans-serif"; x.fillText(T("lose", {money: "$" + Number(m.sol_outflow_usd).toFixed(2) + " (" + m.sol_outflow + " SOL)"}), 50, y); y += 70; }
+      x.font = "26px system-ui, sans-serif"; x.fillStyle = "#e2e8f0";
+      for (const reason of (r.reasons || []).slice(0, 4)) { const s = String(reason.message || ""); x.fillText("• " + (s.length > 85 ? s.slice(0, 85) + "…" : s), 50, y); y += 46; }
+      x.fillStyle = "#94a3b8"; x.font = "22px system-ui, sans-serif";
+      x.fillText("Signed receipt sha256 " + String((r.receipt || {}).sha256 || "").slice(0, 24) + "… · Data by CoinGecko · blinkshield.vercel.app", 50, 600);
+      const a = document.createElement("a"); a.download = "blinkshield-verdict.png"; a.href = c.toDataURL("image/png"); a.click();
+    });
     $("walletUseConnected").addEventListener("click", () => {
       if (connectedPubkey) { $("walletScanInput").value = connectedPubkey; scanWallet(connectedPubkey); }
       else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
     });
+    var camStream = null;   // объявлено до applyLang: она читает состояние камеры
     function applyLang() {
-      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH"); $("preSignLbl").textContent = T("preSign"); $("riskLbl").textContent = T("riskScore"); $("shareCheckBtn").textContent = T("shareBtn"); $("speakBtn").textContent = T("speakBtn"); $("printBtn").textContent = T("printBtn");
+      document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH"); $("preSignLbl").textContent = T("preSign"); $("riskLbl").textContent = T("riskScore"); $("shareCheckBtn").textContent = T("shareBtn"); $("speakBtn").textContent = T("speakBtn"); $("printBtn").textContent = T("printBtn"); $("imgBtn").textContent = T("saveImg"); $("camBtn").textContent = camStream ? T("camStop") : T("camBtn");
       for (const k of ["batchH", "batchHint", "batchBtn", "msgH", "msgHint", "msgBtn"]) $(k).textContent = T(k); $("msgSiteLbl").textContent = T("msgSite");
       $("tipsList").innerHTML = TL("tips").map((x) => "<li>" + x + "</li>").join("");
       if (currentReport) renderReport(currentReport);
@@ -888,12 +933,33 @@
         const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
         const code = jsQR(d.data, d.width, d.height);
         if (!code) { $("qrOut").textContent = "No QR code found in this picture."; return; }
-        let link = code.data.trim();
+        handleQrText(code.data);
+      } catch (e) { $("qrOut").textContent = "Could not read the picture: " + e.message; }
+    });
+    function handleQrText(raw) {
+        let link = String(raw).trim();
         if (/^solana:/i.test(link)) { const rest = decodeURIComponent(link.slice(7)); if (/^https:/i.test(rest)) link = rest; }   // запрос транзакции Solana Pay (адрес закодирован)
         if (/^solana:[1-9A-HJ-NP-Za-km-z]{32,44}/.test(link)) { $("qrOut").textContent = "This QR is a plain payment request to " + link.slice(7, 51) + " — check the amount and recipient in your wallet."; return; }
         if (!/^(https:\/\/|solana-action:)/i.test(link)) { $("qrOut").textContent = "The QR contains: " + link.slice(0, 120) + " — not a Solana link."; return; }
         $("qrOut").textContent = "Found: " + link.slice(0, 120); $("blinkUrlInput").value = link; runInspection({ url: link });
-      } catch (e) { $("qrOut").textContent = "Could not read the picture: " + e.message; }
+    }
+    // сканер QR с камеры телефона: кадр раз в 300 мс → jsQR; камера выключается, как только код найден
+    $("camBtn").addEventListener("click", async () => {
+      const v = $("camVideo");
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; v.style.display = "none"; $("camBtn").textContent = T("camBtn"); return; }
+      try {
+        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+        camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+        v.srcObject = camStream; v.style.display = "block"; await v.play(); $("camBtn").textContent = T("camStop");
+        const c = document.createElement("canvas"), x = c.getContext("2d", {willReadFrequently: true});
+        const tick = () => {
+          if (!camStream) return;
+          if (v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; x.drawImage(v, 0, 0); const d = x.getImageData(0, 0, c.width, c.height); const code = jsQR(d.data, d.width, d.height);
+            if (code) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; v.style.display = "none"; $("camBtn").textContent = T("camBtn"); handleQrText(code.data); return; } }
+          setTimeout(tick, 300);
+        };
+        tick();
+      } catch (e) { $("qrOut").textContent = "Camera not available: " + e.message; }
     });
     // «Объясни ещё проще»: одна бытовая аналогия на главную причину вердикта
     $("eliBtn").addEventListener("click", () => {
