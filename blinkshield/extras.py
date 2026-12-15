@@ -32,7 +32,7 @@ def blocklist_hits(addresses: list[str]) -> list[dict[str, Any]]:
 # ---------- подпись сообщения ----------
 _SECRET_ASK = re.compile(r"seed\s*phrase|secret\s*(recovery\s*)?phrase|private\s*key|mnemonic|12\s*words|24\s*words|сид|приватн\w*\s*ключ", re.I)
 _MONEY_WORDS = re.compile(r"\b(transfer|withdraw|approve|authori[sz]e|delegate|send all|drain|unlimited)\b", re.I)
-_SIWS = re.compile(r"^(?P<domain>[^\s]+) wants you to sign in with your Solana account:\s*\n(?P<address>[1-9A-HJ-NP-Za-km-z]{32,44})", re.M)
+_SIWS = re.compile(r"^(?P<domain>[^\s]+) wants you to sign in with your Solana account:?(?:\s+(?P<address>[1-9A-HJ-NP-Za-km-z]{32,44}))?", re.M)
 
 
 def _field(text: str, name: str) -> str | None:
@@ -109,7 +109,7 @@ def inspect_sign_message(data: Any, *, expected_host: str = "", wallet_address: 
             reasons.append({"severity": "critical", "category": "sign_in_domain_mismatch",
                             "message": f"The message signs you in to {dom}, but the link came from {host}: a phishing site borrowing another site's login."})
             bump("BLOCK")
-        if wallet_address and m.group("address") != wallet_address:
+        if wallet_address and m.group("address") and m.group("address") != wallet_address:
             reasons.append({"severity": "warning", "category": "sign_in_other_address",
                             "message": "The message names a different wallet address than yours."})
             bump("CAUTION")

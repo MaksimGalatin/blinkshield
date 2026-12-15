@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — 15 Dec 2026
+- Every label on the page follows the chosen language (English, Spanish, Russian, Chinese), examples and the photo button included.
+- A short "wants you to sign in" text for another site is blocked even without a wallet address in it.
+- Larger small print, one button style, visible keyboard focus, readable receipt colours in the light theme.
+- Telegram: verdict in the user's language, details marked as English.
+
 ## 1.4.0 — 15 Dec 2026
 - What changes in your wallet, program names, verdict picture, live camera QR, matching tip, wallet approvals with revoke command, new-domain warning, extension shows the verdict, post-quantum ML-KEM-1024 encryption of reports.
 

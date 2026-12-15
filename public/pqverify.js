@@ -66,7 +66,7 @@
           h += "</ul>";
           if (opt.fields) {
             const body = JSON.parse(new TextDecoder().decode(data));
-            h += '<p class="pqv-note">Signed values, read from the verified bytes: ' + opt.fields.map((f) => esc(f) + " = " + esc(f.split(".").reduce((o, k) => (o || {})[k], body))).join(" · ") + "</p>";
+            h += '<p class="pqv-note">Signed values, read from the verified bytes: ' + opt.fields.map((f) => [f, f.split(".").reduce((o, k) => (o || {})[k], body)]).filter((x) => x[1] !== undefined).map((x) => esc(x[0]) + " = " + esc(x[1])).join(" · ") + "</p>";
           }
           out.innerHTML = h;
         } catch (e) { out.textContent = "Check failed to run: " + e.message; }

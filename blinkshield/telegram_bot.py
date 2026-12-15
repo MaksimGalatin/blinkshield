@@ -15,13 +15,13 @@ from typing import Any, Callable
 URL_RE = re.compile(r"(https?://\S+|solana-action:\S+|solana:\S+)", re.I)
 LIGHT = {"RED": "🔴 DANGER — do not sign", "YELLOW": "🟡 CAREFUL — read before signing", "GREEN": "🟢 SAFE — nothing dangerous found"}
 L10N = {
-    "es": {"RED": "🔴 PELIGRO — no firmes", "YELLOW": "🟡 CUIDADO — lee antes de firmar", "GREEN": "🟢 SEGURO — nada peligroso",
+    "es": {"det": "Detalles en inglés:", "RED": "🔴 PELIGRO — no firmes", "YELLOW": "🟡 CUIDADO — lee antes de firmar", "GREEN": "🟢 SEGURO — nada peligroso",
            "help": "Envíame un enlace Blink o Solana Pay y te diré, antes de firmar, qué hace realmente. También reviso mensajes para firmar y direcciones de billetera.",
            "lose": "Perderías"},
-    "ru": {"RED": "🔴 ОПАСНО — не подписывайте", "YELLOW": "🟡 ОСТОРОЖНО — прочитайте перед подписью", "GREEN": "🟢 БЕЗОПАСНО — опасного не найдено",
+    "ru": {"det": "Подробности на английском:", "RED": "🔴 ОПАСНО — не подписывайте", "YELLOW": "🟡 ОСТОРОЖНО — прочитайте перед подписью", "GREEN": "🟢 БЕЗОПАСНО — опасного не найдено",
            "help": "Пришлите ссылку Blink или Solana Pay — до подписи скажу, что она делает на самом деле. Проверяю и сообщения на подпись, и адреса кошельков.",
            "lose": "Вы потеряли бы"},
-    "zh": {"RED": "🔴 危险 — 不要签名", "YELLOW": "🟡 小心 — 签名前请阅读", "GREEN": "🟢 安全 — 未发现危险",
+    "zh": {"det": "英文详情：", "RED": "🔴 危险 — 不要签名", "YELLOW": "🟡 小心 — 签名前请阅读", "GREEN": "🟢 安全 — 未发现危险",
            "help": "发送 Blink 或 Solana Pay 链接，我会在你签名前告诉你它真正做什么。也可以检查待签名消息和钱包地址。",
            "lose": "你将损失"},
 }
@@ -71,7 +71,7 @@ def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = Non
             rep = inspect_msg(text)
     except Exception as exc:  # небезопасная ссылка, сеть, разбор — человеку понятная причина
         return f"🔴 I could not check this safely: {str(exc)[:200]}\nDo not sign it until it can be checked."
-    lines = [loc.get(rep.get("traffic_light")) or LIGHT.get(rep.get("traffic_light"), rep.get("verdict", "?")), ""]
+    lines = [loc.get(rep.get("traffic_light")) or LIGHT.get(rep.get("traffic_light"), rep.get("verdict", "?")), loc.get("det", "")]
     for r in [x for x in rep.get("reasons") or [] if x.get("severity") != "info"][:4] or (rep.get("reasons") or [])[:1]:
         lines.append("• " + str(r.get("message", ""))[:300])
     sm = rep.get("summary_metrics") or {}

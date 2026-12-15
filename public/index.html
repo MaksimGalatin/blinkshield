@@ -48,16 +48,21 @@
     .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-      border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border);
+      border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--border);
       background: var(--panel);
     }
     .pill.pq { border-color: rgba(167,139,250,0.45); color: #ddd6fe; }
     .pill.cg { border-color: rgba(141,198,71,0.45); color: #d9f99d; text-decoration: none; }
     button, .btn {
       font: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 14px; font-weight: 600; font-size: 13px; color: var(--text);
+      padding: 10px 15px; font-weight: 600; font-size: 14px; color: var(--text);
       background: var(--panel-2); transition: all 0.15s ease;
     }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .row-btn { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .solo { margin-top: 10px; } .no-num { list-style: none; margin-left: -1.2em; }
+    option { background: #0f172a; color: #e5e7eb; } html.bs-light option { background: #fff; color: #111827; }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
     button:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
@@ -87,7 +92,7 @@
       margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted);
     }
     .scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .sc-btn { font-size: 12px; padding: 6px 11px; border-radius: 8px; }
+    .sc-btn { font-size: 13px; padding: 6px 11px; border-radius: 8px; }
     .sc-btn.allow { border-color: rgba(16,185,129,0.4); color: #a7f3d0; }
     .sc-btn.block { border-color: rgba(239,68,68,0.4); color: #fecaca; }
     .sc-btn.ext { border-color: rgba(56,189,248,0.45); color: #bae6fd; }
@@ -101,7 +106,7 @@
       padding: 13px 15px; font-size: 13px;
     }
     .hero-step .step-tag {
-      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      display: inline-block; font-size: 13px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.05em; margin-bottom: 5px;
     }
     .verdict-banner {
@@ -111,10 +116,10 @@
     .verdict-banner.GREEN { background: var(--green-bg); border-color: var(--green); }
     .verdict-banner.YELLOW { background: var(--yellow-bg); border-color: var(--yellow); }
     .verdict-banner.RED { background: var(--red-bg); border-color: var(--red); }
-    .pqv button { cursor: pointer; margin: 8px 8px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; font-weight: 600; }
-    .pqv-out { margin-top: 8px; font-size: 13px; } .pqv-verdict.ok { color: #6ee7b7; font-weight: 700; } .pqv-verdict.bad { color: #fca5a5; font-weight: 700; } .pqv-note { opacity: .75; }
+    .pqv button { cursor: pointer; margin: 8px 8px 0 0; padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border, #2a3442); background: var(--panel-2); color: inherit; font: inherit; font-size: 14px; font-weight: 600; }
+    .pqv-out { margin-top: 8px; font-size: 13px; } .pqv-verdict.ok { color: #6ee7b7; font-weight: 700; } .pqv-verdict.bad { color: #fca5a5; font-weight: 700; } .pqv-note { opacity: .85; } html.bs-light .pqv-verdict.ok { color: #065f46; } html.bs-light .pqv-verdict.bad { color: #b91c1c; }
     .plain-box { margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border, #2a3442); background: rgba(255,255,255,0.03); font-size: 17px; line-height: 1.5; }
-    .plain-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .plain-h { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
     .plain-do { margin-top: 8px; font-weight: 700; }
     @media (max-width: 480px) { .verdict-banner { flex-direction: column; align-items: stretch; } .vb-left > div:last-child { min-width: 0; flex: 1; } #verdictTitle { font-size: 18px !important; } }
     .lose-box { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: #7f1d1d; color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
@@ -138,11 +143,11 @@
     a, .small-note a, footer a { text-decoration: underline !important; }
     @media print { button, #historyList, .scam-tips, #walletScanOut, #langSel { display: none !important; } body { background: #fff !important; color: #000 !important; } }
     .card a, .small-note a, footer a, #pqvBrowser a { color: #93c5fd; }
-    .history li, .scam-tips li { margin: 6px 0; }
+    .history li, .scam-tips li { margin: 6px 0; } .history { font-size: 14px; overflow-wrap: anywhere; }
     #historyList, #qrOut, #pqvBrowser, #walletScanOut, .reason-item, .mono-box { overflow-wrap: anywhere; }
-    table { display: block; overflow-x: auto; max-width: 100%; } .small-note { font-size: 12px; opacity: .75; }
+    table { display: block; overflow-x: auto; max-width: 100%; } .small-note { font-size: 13px; opacity: .75; }
     .plain-steps ol { margin: 6px 0 0 20px; padding: 0; } .plain-steps li { margin: 4px 0; } .plain-steps li.critical, .plain-steps li.high { color: #fca5a5; font-weight: 600; }
-    .share-check { margin-top: 10px; cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #2a3442); background: transparent; color: inherit; font: inherit; }
+    .share-check { margin: 10px 4px 0 0; }
     .light-dot {
       min-width: 52px; height: 52px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center;
       font-weight: 800; font-size: 13px; color: #050a14; flex-shrink: 0;
@@ -155,7 +160,7 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px;
     }
     .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .k { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .metric .v { font-size: 19px; font-weight: 700; margin-top: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
@@ -173,7 +178,7 @@
     .reason-item.caution { border-left-color: var(--yellow); }
     .reason-item.info { border-left-color: var(--green); }
     .tag {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 13px; font-weight: 700;
       text-transform: uppercase; margin-right: 6px; background: rgba(148,163,184,0.16);
     }
     .tag.critical { background: rgba(239,68,68,0.22); color: #fca5a5; }
@@ -182,18 +187,18 @@
 
     .mono-box {
       background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-x: auto;
       word-break: break-all; color: #cbd5e1;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; }
     .hidden { display: none; }
     .status-line { font-size: 13px; margin-top: 8px; min-height: 20px; }
     footer {
       margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
-      font-size: 12px; color: var(--muted);
+      font-size: 13px; color: var(--muted);
     }
     footer a { color: var(--cyan); text-decoration: none; }
   </style>
@@ -208,7 +213,7 @@
         <div class="logo">B</div>
         <div>
           <h1>BlinkShield</h1>
-          <p>Pre-Sign Firewall for Solana Blinks &amp; Actions · Consumer Protection before Wallet Confirmation</p>
+          <p data-i18n="sub">Know what a Solana Blink really does before you sign it</p>
         </div>
       </div>
       <div class="badges">
@@ -220,24 +225,24 @@
 
     <section class="hero-strip" aria-label="How BlinkShield protects consumers in 3 seconds">
       <div class="hero-step">
-        <span class="step-tag" style="color:var(--yellow);">1. What a User Sees</span>
-        <div>A shiny post or Blink card claiming <em>&ldquo;Claim 500 USDC Free&rdquo;</em> or a harmless SOL swap before wallet confirmation.</div>
+        <span class="step-tag" style="color:var(--yellow);" data-i18n="c1t">1. What you see</span>
+        <div data-i18n-html="c1">A post or a Blink card that says <em>“Claim 500 USDC Free”</em>, or a harmless-looking swap.</div>
       </div>
       <div class="hero-step">
-        <span class="step-tag" style="color:var(--cyan);">2. What BlinkShield Checks Live</span>
-        <div>Unwraps <code>actions.json</code>, catches Cyrillic <code>USDС</code> clones via <strong>CoinGecko</strong>, decodes <code>solders</code> bytecode &amp; simulates on Mainnet.</div>
+        <span class="step-tag" style="color:var(--cyan);" data-i18n="c2t">2. What BlinkShield checks</span>
+        <div data-i18n-html="c2">It opens the link, decodes the transaction, tries it on Solana mainnet without sending it, and compares every token with <strong>CoinGecko</strong>.</div>
       </div>
       <div class="hero-step">
-        <span class="step-tag" style="color:var(--green);">3. Pre-Sign Consumer Shield</span>
-        <div><strong>RED</strong> freezes wallet signing immediately; <strong>GREEN</strong> unlocks safely with a tamper-evident <code>Ed25519 + ML-DSA-87</code> receipt.</div>
+        <span class="step-tag" style="color:var(--green);" data-i18n="c3t">3. What you get</span>
+        <div data-i18n-html="c3">A plain answer: <strong>RED</strong> means do not sign, <strong>GREEN</strong> means it does what it says. Each answer carries a signed receipt.</div>
       </div>
     </section>
 
     <section class="card">
       <div class="tabs">
-        <button class="tab-btn active" data-mode="url" type="button">1. Inspect Blink / Action URL</button>
-        <button class="tab-btn" data-mode="raw" type="button">2. Inspect Raw Solana Tx (base64)</button>
-        <button class="tab-btn" id="runBenchBtn" type="button">Run Adversarial Benchmark</button>
+        <button class="tab-btn active" data-mode="url" type="button" data-i18n="t1">1. Check a Blink link</button>
+        <button class="tab-btn" data-mode="raw" type="button" data-i18n="t2">2. Check a raw transaction (base64)</button>
+        <button class="tab-btn" id="runBenchBtn" type="button" data-i18n="t3">Run our attack test</button>
       </div>
 
       <div id="modeUrl">
@@ -245,7 +250,7 @@
           <input id="blinkUrlInput" class="url-input" type="text"
                  placeholder="Paste Solana Blink URL (https://..., solana-action:..., or https://dial.to/?action=...)"
                  value="https://blinkshield.vercel.app/api/actions/drainer-airdrop" />
-          <button id="inspectBtn" class="btn-primary" type="button">Inspect Before Signing</button>
+          <button id="inspectBtn" class="btn-primary" type="button" data-i18n="go">Inspect Before Signing</button>
         </div>
       </div>
 
@@ -253,33 +258,33 @@
         <textarea id="rawTxInput" rows="3" placeholder="Paste unsigned base64 Solana transaction (Legacy or Versioned v0)..."></textarea>
         <div class="input-row" style="margin-top:8px;">
           <input id="rawTitleInput" class="url-input" type="text" placeholder="Optional claimed Blink title (to check bait-and-switch discrepancy)" />
-          <button id="inspectRawBtn" class="btn-primary" type="button">Decode &amp; Simulate Tx</button>
+          <button id="inspectRawBtn" class="btn-primary" type="button" data-i18n="goRaw">Decode &amp; Simulate Tx</button>
         </div>
       </div>
 
       <div class="wallet-row">
         <div style="display:flex;align-items:center;gap:8px;flex:1 1 320px;">
-          <span>Simulation Wallet:</span>
-          <input id="walletInput" aria-label="Simulation wallet address" type="text" style="padding:6px 10px;font-size:12px;max-width:390px;"
+          <span data-i18n="simW">Test wallet:</span>
+          <input id="walletInput" aria-label="Simulation wallet address" type="text" style="padding:6px 10px;font-size:13px;max-width:390px;"
                  value="GThUX1Atko4tqhN2NaiTazWSeFWMuiUiswQrun6yK45z" />
         </div>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
           <input id="simToggle" type="checkbox" checked />
-          Live Solana Mainnet <code>simulateTransaction</code>
+          <span data-i18n="simL">Try it on live Solana mainnet (nothing is sent)</span>
         </label>
       </div>
 
       <div class="scenarios">
-        <span style="font-size:12px;color:var(--muted);align-self:center;">1-Click Live Scenarios:</span>
-        <button class="sc-btn allow" data-scenario="safe-tip" type="button">Safe Tip 0.05 SOL [ALLOW]</button>
-        <button class="sc-btn block" data-scenario="drainer-airdrop" type="button">Fake 500 USDC Airdrop Drainer [BLOCK]</button>
-        <button class="sc-btn block" data-scenario="authority-hijack" type="button">SetAuthority Hijack [BLOCK]</button>
-        <button class="sc-btn block" data-scenario="homoglyph-clone" type="button">USDС Homoglyph Clone [BLOCK]</button>
-        <button class="sc-btn block" data-scenario="prompt-injection" type="button">Hidden Unicode Tag + Prompt Injection [BLOCK]</button>
-        <button class="sc-btn block" data-scenario="thin-pool-ripoff" type="button">Thin-Pool CoinGecko Mismatch [BLOCK]</button>
-        <button class="sc-btn ext" id="extTiplinkBtn" type="button">Live External: TipLink Donate [ALLOW]</button>
-        <button class="sc-btn block" id="extTransferBtn" type="button">Live External: 1 SOL Transfer [BLOCK]</button>
-        <button class="sc-btn ext" id="extJupBtn" type="button">Live External: Jupiter Swap [CAUTION]</button>
+        <span style="font-size:13px;color:var(--muted);align-self:center;" data-i18n="scen">Try an example:</span>
+        <button class="sc-btn allow" data-scenario="safe-tip" type="button" data-i18n="ex1">Safe tip, 0.05 SOL · SAFE</button>
+        <button class="sc-btn block" data-scenario="drainer-airdrop" type="button" data-i18n="ex2">Fake 500 USDC airdrop · DANGER</button>
+        <button class="sc-btn block" data-scenario="authority-hijack" type="button" data-i18n="ex3">Token account takeover · DANGER</button>
+        <button class="sc-btn block" data-scenario="homoglyph-clone" type="button" data-i18n="ex4">Look-alike USDC · DANGER</button>
+        <button class="sc-btn block" data-scenario="prompt-injection" type="button" data-i18n="ex5">Hidden command in the text · DANGER</button>
+        <button class="sc-btn block" data-scenario="thin-pool-ripoff" type="button" data-i18n="ex6">Swap far from the market price · DANGER</button>
+        <button class="sc-btn ext" id="extTiplinkBtn" type="button" data-i18n="ex7">Real link: TipLink donation · SAFE</button>
+        <button class="sc-btn block" id="extTransferBtn" type="button" data-i18n="ex8">Real link: 1 SOL transfer · DANGER</button>
+        <button class="sc-btn ext" id="extJupBtn" type="button" data-i18n="ex9">Real link: Jupiter swap · CAREFUL</button>
       </div>
       <div id="statusMsg" class="status-line"></div>
     </section>
@@ -297,14 +302,14 @@
         <div class="vb-left" style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div id="lightDot" class="light-dot">RED</div>
           <div>
-            <div id="preSignLbl" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Pre-Sign Verdict</div>
+            <div id="preSignLbl" style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Pre-Sign Verdict</div>
             <div id="verdictTitle" style="font-size:22px;font-weight:800;overflow-wrap:anywhere;">BLOCKED — Do Not Sign</div>
             <div id="verdictSub" style="font-size:13px;color:var(--text);"></div>
           </div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
           <div style="text-align:right;">
-            <div id="riskLbl" style="font-size:11px;color:var(--muted);text-transform:uppercase;">RISK SCORE</div>
+            <div id="riskLbl" style="font-size:13px;color:var(--muted);text-transform:uppercase;">RISK SCORE</div>
             <div id="riskScoreVal" style="font-size:26px;font-weight:800;">85 / 100</div>
           </div>
           <button id="walletGateBtn" type="button" disabled>Blocked by BlinkShield</button>
@@ -382,7 +387,7 @@
       <div class="section-title"><span id="batchH">Check several links at once</span></div>
       <label for="batchInput" class="small-note" id="batchHint">One link per line, up to 5.</label>
       <textarea id="batchInput" rows="4" style="width:100%;max-width:100%;margin-top:6px" placeholder="https://dial.to/?action=solana-action:https://…"></textarea>
-      <button id="batchBtn" type="button" class="share-check">Check all</button>
+      <button id="batchBtn" type="button" class="solo">Check all</button>
       <div id="batchOut" aria-live="polite"></div>
     </section>
 
@@ -392,32 +397,34 @@
       <textarea id="msgInput" rows="5" style="width:100%;max-width:100%;margin-top:6px"></textarea>
       <label for="msgSite" class="small-note" id="msgSiteLbl">Site you are on (optional)</label>
       <input id="msgSite" type="text" style="width:100%;max-width:100%;padding:8px 10px" placeholder="dial.to">
-      <button id="msgBtn" type="button" class="share-check">Check the message</button>
+      <button id="msgBtn" type="button" class="solo">Check the message</button>
       <div id="msgOut" aria-live="polite"></div>
     </section>
 
     <section class="card" style="margin-top:16px">
-      <div class="section-title"><span>Check a QR code (Solana Pay or Blink)</span></div>
-      <label for="qrFile" class="small-note">Take a photo of the QR code or pick a screenshot. It is read in your browser; only the link inside is checked.</label><br>
-      <input id="qrFile" style="max-width:100%;width:100%" type="file" accept="image/*" capture="environment" aria-label="Photo of a QR code">
-      <button id="camBtn" type="button" class="share-check">Scan with the camera</button>
+      <div class="section-title"><span data-i18n="qrH">Check a QR code (Solana Pay or Blink)</span></div>
+      <div class="small-note" data-i18n="qrHint">Take a photo of the QR code or pick a screenshot. It is read in your browser; only the link inside is checked.</div>
+      <input id="qrFile" class="vh" type="file" accept="image/*" aria-label="Photo of a QR code" tabindex="-1">
+      <div class="row-btn"><button id="qrPickBtn" type="button" data-i18n="qrPick">Choose a photo</button>
+      <button id="camBtn" type="button">Scan with the camera</button>
+      <span id="qrName" class="small-note" data-i18n="qrNone">No photo chosen yet</span></div>
       <video id="camVideo" playsinline muted style="display:none;width:100%;max-width:420px;border-radius:12px;margin-top:8px"></video>
       <div id="qrOut" class="small-note" aria-live="polite"></div>
     </section>
     <section class="card" style="margin-top:16px">
-      <div class="section-title"><span>Check my wallet (read-only)</span></div>
+      <div class="section-title"><span data-i18n="walH">Check my wallet (read-only)</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" placeholder="Paste a Solana wallet address" style="flex:1 1 220px;min-width:0;width:100%;padding:8px 10px">
-        <button id="walletScanBtn" type="button">Check tokens in this wallet</button>
-        <button id="walletUseConnected" type="button">Use my connected Phantom</button>
+        <input id="walletScanInput" type="text" aria-label="Solana wallet address to check" data-i18n-ph="walPh" placeholder="Paste a Solana wallet address" style="flex:1 1 220px;min-width:0;width:100%;padding:8px 10px">
+        <button id="walletScanBtn" type="button" data-i18n="walBtn">Check tokens in this wallet</button>
+        <button id="walletUseConnected" type="button" data-i18n="walCon">Use my connected wallet</button>
       </div>
-      <div class="small-note">Only the public address is used: no signature, no key. Each token is looked up on CoinGecko and checked for look-alike clones.</div>
+      <div class="small-note" data-i18n="walNote">Only the public address is used: no signature, no key. Each token is looked up on CoinGecko and checked for look-alike clones.</div>
       <div id="walletScanOut" aria-live="polite"></div>
     </section>
     <section class="card" style="margin-top:16px">
-      <div class="section-title"><span>Recent checks on this device</span></div>
+      <div class="section-title"><span data-i18n="hisH">Recent checks on this device</span></div>
       <ol id="historyList" class="history"></ol>
-      <div class="small-note">Stored only in this browser (localStorage). Nothing is sent to our server.</div>
+      <div class="small-note" data-i18n="hisNote">Stored only in this browser. Nothing is sent to our server.</div>
     </section>
     <section class="card" style="margin-top:16px">
       <div class="section-title"><span id="tipsH">Five signs of a wallet-draining link</span></div>
@@ -425,7 +432,7 @@
     </section>
 
     <footer>
-      <div class="small-note"><a href="https://t.me/blinkshield_bot">Telegram bot @blinkshield_bot</a> · BlinkShield v1.4.0 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
+      <div class="small-note"><a href="https://t.me/blinkshield_bot">Telegram bot @blinkshield_bot</a> · BlinkShield v1.4.1 · <a href="https://github.com/MaksimGalatin/blinkshield/blob/main/CHANGELOG.md">changelog</a></div>
       <div>
         <strong>BlinkShield</strong> — Built by Maksim Galatin (CODE Eternal LLC) · MIT License ·
         <a href="https://github.com/MaksimGalatin/blinkshield" target="_blank" rel="noopener">GitHub</a>
@@ -593,7 +600,7 @@
     function showHistory() {
       let h = []; try { h = JSON.parse(localStorage.getItem("bs_history") || "[]"); } catch (e) {}
       $("historyList").innerHTML = h.length ? h.map((x) => `<li><span class="tag ${x.v === "BLOCK" ? "critical" : x.v === "ALLOW" ? "safe" : "warning"}">${esc(x.v)}</span> <a href="?check=${encodeURIComponent(x.u)}">${esc(x.u.length > 70 ? x.u.slice(0, 70) + "…" : x.u)}</a> <span class="small-note">${esc(x.t)} UTC</span></li>`).join("")
-                                         : "<li class='small-note'>No checks yet.</li>";
+                                         : `<li class="small-note no-num">${T("hisNo")}</li>`;
     }
     function renderReport(rep) {
       $("resultArea").classList.remove("hidden");
@@ -677,7 +684,7 @@
       ` : "";
       const tokenRows = Object.values(cg.tokens || {}).map((t) => `
         <tr>
-          <td><strong>${esc(t.symbol || "?")}</strong><br><span style="color:var(--muted);font-size:11px;">${esc((t.mint || "").slice(0, 12))}...</span></td>
+          <td><strong>${esc(t.symbol || "?")}</strong><br><span style="color:var(--muted);font-size:13px;">${esc((t.mint || "").slice(0, 12))}...</span></td>
           <td>${t.listed_on_coingecko ? '<span class="tag safe">Listed</span>' : '<span class="tag high">Unlisted</span>'}</td>
           <td>${t.price_usd != null ? "$" + Number(t.price_usd).toFixed(4) : "N/A"}</td>
           <td>${t.pool_reserve_usd != null ? "$" + Number(t.pool_reserve_usd).toLocaleString() : "—"}</td>
@@ -697,7 +704,7 @@
       const ixRows = (tx.instructions || []).map((ix) => `
         <tr>
           <td>#${ix.index}</td>
-          <td><strong>${esc(ix.program_name)}</strong><br><span style="color:var(--muted);font-size:11px;">${esc(ix.kind)}</span></td>
+          <td><strong>${esc(ix.program_name)}</strong><br><span style="color:var(--muted);font-size:13px;">${esc(ix.kind)}</span></td>
           <td><span class="tag ${esc(ix.risk_level)}">${esc(ix.risk_level)}</span></td>
           <td>${esc(ix.summary)}</td>
         </tr>
@@ -709,7 +716,7 @@
           </div>`
         : `<div class="mono-box" style="margin-top:10px;">Simulation skipped or unavailable: ${esc(sim.error || "offline mode")}</div>`;
       $("txPanel").innerHTML = `
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
           Tx Format: <strong>${esc(tx.tx_version || "legacy")}</strong> · Fee Payer: <code>${esc(tx.fee_payer || "")}</code>
         </div>
         <table>
@@ -909,31 +916,37 @@
     });
     $("walletUseConnected").addEventListener("click", () => {
       if (connectedPubkey) { $("walletScanInput").value = connectedPubkey; scanWallet(connectedPubkey); }
-      else $("walletScanOut").textContent = "Connect Phantom or Solflare first (button at the top), or paste the address.";
+      else $("walletScanOut").textContent = T("walFirst");
     });
     var camStream = null;   // объявлено до applyLang: она читает состояние камеры
     function applyLang() {
       document.documentElement.lang = BS_LANG; $("plainH").textContent = T("plainH"); $("eliBtn").textContent = T("eliBtn"); $("eliText").textContent = ""; $("tipsH").textContent = T("tipsH"); $("preSignLbl").textContent = T("preSign"); $("riskLbl").textContent = T("riskScore"); $("shareCheckBtn").textContent = T("shareBtn"); $("speakBtn").textContent = T("speakBtn"); $("printBtn").textContent = T("printBtn"); $("imgBtn").textContent = T("saveImg"); $("camBtn").textContent = camStream ? T("camStop") : T("camBtn");
       for (const k of ["batchH", "batchHint", "batchBtn", "msgH", "msgHint", "msgBtn"]) $(k).textContent = T(k); $("msgSiteLbl").textContent = T("msgSite");
       $("tipsList").innerHTML = TL("tips").map((x) => "<li>" + x + "</li>").join("");
+      document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = T(e.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = T(e.dataset.i18nHtml); });   // строки только из нашего словаря
+      document.querySelectorAll("[data-i18n-ph]").forEach((e) => { e.placeholder = T(e.dataset.i18nPh); });
+      if (!connectedPubkey) $("connectWalletBtn").textContent = T("connect");
+      showHistory();
       if (currentReport) renderReport(currentReport);
     }
     const ls = document.createElement("select"); ls.id = "langSel"; ls.setAttribute("aria-label", "Language");
     ls.innerHTML = BS_LANGS.map((l) => `<option value="${l}">${({en: "English", es: "Español", ru: "Русский", zh: "中文"})[l]}</option>`).join("");
-    ls.value = BS_LANG; ls.style.cssText = "margin-left:auto;padding:6px 8px;border-radius:8px";
+    ls.value = BS_LANG; ls.style.cssText = "margin-left:auto;padding:8px 10px;border-radius:10px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);font:inherit;font-size:14px";
     ls.onchange = () => { BS_LANG = ls.value; localStorage.setItem("bs_lang", ls.value); applyLang(); };
     (document.querySelector("header") || document.body).appendChild(ls);
     applyLang();
     // QR с фото: jsQR читает картинку в браузере; ссылку solana:https://… (запрос транзакции Solana Pay) или Blink проверяем как обычно
+    $("qrPickBtn").addEventListener("click", () => $("qrFile").click());
     $("qrFile").addEventListener("change", async (ev) => {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
-      $("qrOut").textContent = "Reading the QR code…";
+      $("qrName").textContent = f.name; $("qrName").removeAttribute("data-i18n"); $("qrOut").textContent = T("qrRead");
       try {
         if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         const img = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
         const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
         const code = jsQR(d.data, d.width, d.height);
-        if (!code) { $("qrOut").textContent = "No QR code found in this picture."; return; }
+        if (!code) { $("qrOut").textContent = T("qrNo"); return; }
         handleQrText(code.data);
       } catch (e) { $("qrOut").textContent = "Could not read the picture: " + e.message; }
     });
