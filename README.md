@@ -91,7 +91,7 @@ git clone https://github.com/MaksimGalatin/blinkshield
 cd blinkshield
 pip install -e ".[test]"
 
-# 1. Run all 74 unit and end-to-end tests
+# 1. Run all 78 unit and end-to-end tests
 pytest -v
 
 # 2. Run the adversarial benchmark (5 attacks + 1 clean Blink, offline)
@@ -110,7 +110,7 @@ blinkshield serve --port 8787
 Observed `blinkshield benchmark` output:
 - **Attacks blocked:** `5/5` (`drainer-airdrop`, `authority-hijack`, `homoglyph-clone`, `prompt-injection`, `thin-pool-ripoff`)
 - **Clean Blinks allowed:** `1/1` (`safe-tip`)
-- **`pytest -v`:** `74 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
+- **`pytest -v`:** `78 passed` (`tests/`, including offline `<origin>/actions.json` mapping and `ActionPostRequest.data` parameter handling)
 
 ## Live External Blink Sweep (14 Dec 2026)
 

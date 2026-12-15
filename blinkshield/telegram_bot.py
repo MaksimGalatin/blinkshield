@@ -15,13 +15,13 @@ from typing import Any, Callable
 URL_RE = re.compile(r"(https?://\S+|solana-action:\S+|solana:\S+)", re.I)
 LIGHT = {"RED": "🔴 DANGER — do not sign", "YELLOW": "🟡 CAREFUL — read before signing", "GREEN": "🟢 SAFE — nothing dangerous found"}
 L10N = {
-    "es": {"det": "Detalles en inglés:", "RED": "🔴 PELIGRO — no firmes", "YELLOW": "🟡 CUIDADO — lee antes de firmar", "GREEN": "🟢 SEGURO — nada peligroso",
+    "es": {"det": "Detalles en inglés:", "rcp": "Recibo firmado", "RED": "🔴 PELIGRO — no firmes", "YELLOW": "🟡 CUIDADO — lee antes de firmar", "GREEN": "🟢 SEGURO — nada peligroso",
            "help": "Envíame un enlace Blink o Solana Pay y te diré, antes de firmar, qué hace realmente. También reviso mensajes para firmar y direcciones de billetera.",
            "lose": "Perderías"},
-    "ru": {"det": "Подробности на английском:", "RED": "🔴 ОПАСНО — не подписывайте", "YELLOW": "🟡 ОСТОРОЖНО — прочитайте перед подписью", "GREEN": "🟢 БЕЗОПАСНО — опасного не найдено",
+    "ru": {"det": "Подробности на английском:", "rcp": "Подписанная квитанция", "RED": "🔴 ОПАСНО — не подписывайте", "YELLOW": "🟡 ОСТОРОЖНО — прочитайте перед подписью", "GREEN": "🟢 БЕЗОПАСНО — опасного не найдено",
            "help": "Пришлите ссылку Blink или Solana Pay — до подписи скажу, что она делает на самом деле. Проверяю и сообщения на подпись, и адреса кошельков.",
            "lose": "Вы потеряли бы"},
-    "zh": {"det": "英文详情：", "RED": "🔴 危险 — 不要签名", "YELLOW": "🟡 小心 — 签名前请阅读", "GREEN": "🟢 安全 — 未发现危险",
+    "zh": {"det": "英文详情：", "rcp": "签名收据", "RED": "🔴 危险 — 不要签名", "YELLOW": "🟡 小心 — 签名前请阅读", "GREEN": "🟢 安全 — 未发现危险",
            "help": "发送 Blink 或 Solana Pay 链接，我会在你签名前告诉你它真正做什么。也可以检查待签名消息和钱包地址。",
            "lose": "你将损失"},
 }
@@ -54,7 +54,9 @@ def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = Non
             return _wallet_answer(text, scan)
         except Exception as exc:
             return f"🟡 Could not read this wallet: {str(exc)[:160]}"
-    if not text or text.startswith("/start") or text.startswith("/help"):
+    # короткая реплика («hello») — не сообщение на подпись: подсказка, а не «безопасно»
+    chat_only = not URL_RE.search(text) and len(text) < 30 and not re.search(r"sign|wallet|approve|seed|key|claim", text, re.I)
+    if not text or text.startswith("/") or chat_only:
         if loc:
             return loc["help"] + "\nhttps://blinkshield.vercel.app"
         return ("Send me a Blink or Solana Pay link and I will tell you, before you sign, what it really does.\n"
@@ -79,7 +81,7 @@ def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = Non
         lines.append(f"\n{loc.get('lose', 'You would lose')} ${float(sm['sol_outflow_usd']):.2f} ({sm.get('sol_outflow')} SOL).")
     sha = (rep.get("receipt") or {}).get("sha256")
     if sha:
-        lines.append(f"\nSigned receipt: {sha[:16]}…")
+        lines.append(f"\n{loc.get('rcp', 'Signed receipt')}: {sha[:16]}…")
     return "\n".join(lines)[:4000]
 
 

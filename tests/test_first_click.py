@@ -48,3 +48,9 @@ def test_bot_marks_english_details_for_other_languages():
     a = answer_for("https://a.example/x", inspect=lambda *x, **k: rep, lang="ru")
     assert a.splitlines()[:2] == ["🔴 ОПАСНО — не подписывайте", "Подробности на английском:"]
     assert "Подробности" not in answer_for("https://a.example/x", inspect=lambda *x, **k: rep, lang="en")
+
+
+def test_bot_answers_small_talk_with_help_not_safe():
+    from blinkshield.telegram_bot import answer_for
+    assert answer_for("hello").startswith("Send me a Blink") and answer_for("привет", lang="ru").startswith("Пришлите")
+    assert "SAFE" in answer_for("I agree to the terms of the Example community forum.")
