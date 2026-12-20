@@ -46,7 +46,7 @@ def test_permanent_delegate_from_rpc_blocks(monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *a): return False
     payload = {"result": {"value": [{"data": {"parsed": {"info": {"extensions": [{"extension": "permanentDelegate", "state": {"delegate": "D1"}}]}}}}]}}
-    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: R(j.dumps(payload).encode()))
+    monkeypatch.setattr("blinkshield.link_guard.safe_urlopen", lambda *a, **k: R(j.dumps(payload).encode()))
     r = rep(); I._token2022_check(r, ["Tok1"])
     assert r["verdict"] == "BLOCK" and r["reasons"][-1]["category"] == "token2022_permanent_delegate"
 

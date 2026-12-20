@@ -12,6 +12,8 @@ import time
 import urllib.request
 from typing import Any, Callable
 
+from .link_guard import decode_json_strict, safe_urlopen
+
 URL_RE = re.compile(r"(https?://\S+|solana-action:\S+|solana:\S+)", re.I)
 LIGHT = {"RED": "🔴 DANGER — do not sign", "YELLOW": "🟡 CAREFUL — read before signing", "GREEN": "🟢 SAFE — nothing dangerous found"}
 L10N = {
@@ -88,8 +90,8 @@ def answer_for(text: str, *, inspect: Callable[..., dict[str, Any]] | None = Non
 def _api(token: str, method: str, payload: dict[str, Any], timeout: float = 35) -> dict[str, Any]:
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode())
+    with safe_urlopen(req, timeout=timeout) as r:
+        return decode_json_strict(r.read().decode())
 
 
 def run(token: str, *, api: Callable[..., dict[str, Any]] = _api, once: bool = False) -> int:

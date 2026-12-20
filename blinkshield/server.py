@@ -16,7 +16,7 @@ from .inspector import (
     inspect_raw_transaction,
     run_adversarial_suite,
 )
-from .link_guard import UnsafeLinkError
+from .link_guard import UnsafeLinkError, decode_json_strict, safe_urlopen
 from .proof import _derive_keys, corrupt_pq_signature, verify_report
 
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
@@ -51,7 +51,7 @@ def _telegram_webhook(body_bytes: bytes, secret_header: str, send=None) -> tuple
     if not hmac.compare_digest(secret_header or "", secret):
         return 401, "application/json; charset=utf-8", b'{"error":"bad secret"}'
     try:
-        upd = json.loads(body_bytes or b"{}")
+        upd = decode_json_strict(body_bytes or b"{}")
     except ValueError:
         return 200, "application/json; charset=utf-8", b"{}"
     msg = upd.get("message") or {}
@@ -64,7 +64,7 @@ def _telegram_webhook(body_bytes: bytes, secret_header: str, send=None) -> tuple
     if send is None:
         req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=payload, headers={"Content-Type": "application/json"})
         try:
-            urllib.request.urlopen(req, timeout=20).read()
+            safe_urlopen(req, timeout=20).read()
         except Exception:
             pass
     else:
@@ -95,7 +95,7 @@ def _route_request(
         cost = 1
         if path == "/api/inspect-batch":
             try:
-                cost = max(1, min(BATCH_MAX, len(json.loads(body_bytes or b"{}").get("urls") or [])))
+                cost = max(1, min(BATCH_MAX, len(decode_json_strict(body_bytes or b"{}").get("urls") or [])))
             except (ValueError, AttributeError):
                 cost = 1
         if not LIMITER.allow(client, cost):
@@ -173,7 +173,7 @@ def _route_request(
             return 200, "application/json; charset=utf-8", json.dumps(get_action_metadata(slug, base)).encode("utf-8")
         if method == "POST":
             try:
-                payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else {}
+                payload = decode_json_strict(body_bytes.decode("utf-8")) if body_bytes else {}
                 acct = str(payload.get("account") or DEFAULT_DEMO_USER)
                 res = post_action_transaction(slug, acct)
                 return 200, "application/json; charset=utf-8", json.dumps(res).encode("utf-8")
@@ -184,7 +184,7 @@ def _route_request(
     payload: dict[str, Any] = {}
     if method == "POST":
         try:
-            payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else {}
+            payload = decode_json_strict(body_bytes.decode("utf-8")) if body_bytes else {}
         except Exception:
             return 400, "application/json; charset=utf-8", json.dumps({"error": "Invalid JSON body."}).encode("utf-8")
 

@@ -227,12 +227,13 @@ def _token2022_check(report: dict[str, Any], mints: list[str]) -> None:
     import json as _json
     import os as _os
     import urllib.request as _u
+    from .link_guard import decode_json_strict, safe_urlopen
     from .solana_tx import DEFAULT_SOLANA_RPC
     url = (_os.environ.get("SOLANA_RPC_URL") or DEFAULT_SOLANA_RPC).strip()
     try:
         body = _json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [mints, {"encoding": "jsonParsed"}]}).encode()
-        with _u.urlopen(_u.Request(url, data=body, headers={"Content-Type": "application/json"}), timeout=10) as r:
-            vals = (_json.loads(r.read()).get("result") or {}).get("value") or []
+        with safe_urlopen(_u.Request(url, data=body, headers={"Content-Type": "application/json"}), timeout=10) as r:
+            vals = (decode_json_strict(r.read()).get("result") or {}).get("value") or []
     except Exception:
         return
     rs = report.setdefault("reasons", [])

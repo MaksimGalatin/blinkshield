@@ -6,6 +6,8 @@ import ipaddress
 import json
 import re
 import socket
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qs, unquote, urljoin, urlparse
@@ -129,6 +131,44 @@ def assert_safe_public_url(url: str) -> str:
     return url
 
 
+def safe_urlopen(url_or_req: str | urllib.request.Request, *, timeout: float = 15.0):
+    """Безопасный вызов удалённого HTTPS через build_opener без прокси и без редиректов (анти-SSRF)."""
+    target = url_or_req.full_url if isinstance(url_or_req, urllib.request.Request) else str(url_or_req)
+    assert_safe_public_url(target)
+    return _SAFE_OPENER.open(url_or_req, timeout=timeout)
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(newurl, code, f"Redirect blocked ({code})", headers, fp)
+
+
+_SAFE_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectHandler())
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, val in pairs:
+        if key in obj:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        obj[key] = val
+    return obj
+
+
+def _reject_nonfinite(token: str) -> Any:
+    raise ValueError(f"Non-finite JSON constant: {token!r}")
+
+
+def decode_json_strict(raw: str | bytes) -> Any:
+    """Строгий разбор JSON без дублирующихся ключей и нечисловых констант NaN/Infinity."""
+    text = raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw
+    return json.loads(
+        text,
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_nonfinite,
+    )
+
+
 def safe_fetch_json(
     url: str,
     *,
@@ -169,7 +209,7 @@ def safe_fetch_json(
         if not raw:
             return resp.status_code, {}
         try:
-            data = json.loads(raw)
+            data = decode_json_strict(raw)
         except Exception as exc:
             raise ValueError(f"This link did not return a Solana Action (HTTP {resp.status_code}, not JSON).") from exc
         if not isinstance(data, dict):

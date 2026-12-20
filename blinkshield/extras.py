@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .link_guard import decode_json_strict, safe_urlopen
+
 BLOCKLIST_FILE = Path(__file__).resolve().parent / "blocklist.json"
 SOL_MINT = "So11111111111111111111111111111111111111112"
 
@@ -18,7 +20,7 @@ SOL_MINT = "So11111111111111111111111111111111111111112"
 # ---------- известные адреса ----------
 def load_blocklist() -> dict[str, dict[str, Any]]:
     try:
-        rows = json.loads(BLOCKLIST_FILE.read_text(encoding="utf-8")).get("addresses") or []
+        rows = decode_json_strict(BLOCKLIST_FILE.read_text(encoding="utf-8")).get("addresses") or []
     except (OSError, ValueError):
         return {}
     return {r["address"]: r for r in rows if isinstance(r, dict) and r.get("address")}
@@ -195,8 +197,8 @@ def domain_age_days(domain: str, fetch=None) -> int | None:
     try:
         if fetch is None:
             import urllib.request
-            with urllib.request.urlopen(urllib.request.Request(f"https://rdap.org/domain/{domain}", headers={"Accept": "application/rdap+json"}), timeout=8) as r:
-                d = json.loads(r.read(262144))
+            with safe_urlopen(urllib.request.Request(f"https://rdap.org/domain/{domain}", headers={"Accept": "application/rdap+json"}), timeout=8) as r:
+                d = decode_json_strict(r.read(262144))
         else:
             d = fetch(domain)
         reg = next((e.get("eventDate") for e in d.get("events") or [] if e.get("eventAction") == "registration"), None)

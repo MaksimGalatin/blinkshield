@@ -14,6 +14,7 @@ from .inspector import (
     inspect_raw_transaction,
     run_adversarial_suite,
 )
+from .link_guard import decode_json_strict
 from .proof import corrupt_pq_signature, verify_report
 from .server import BlinkShieldHandler
 
@@ -78,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["all_passed"] else 1
 
     if args.cmd == "verify":
-        data = json.loads(Path(args.path).read_text(encoding="utf-8"))
+        data = decode_json_strict(Path(args.path).read_text(encoding="utf-8"))
         res = verify_report(data)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         if args.test_pq_tamper:
