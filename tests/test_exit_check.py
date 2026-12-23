@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Проверка выхода: нет маршрута продажи — ALLOW становится CAUTION; продажа за треть цены — BLOCK; без сети — пропуск."""
 from blinkshield import inspector as I
 

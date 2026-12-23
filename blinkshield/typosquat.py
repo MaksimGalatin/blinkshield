@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Домены, похожие на известные проекты Solana: jup-ag.com вместо jup.ag, raydiurn.io вместо raydium.io.
 Самая частая фишинговая ссылка в описании токена или в Blink. Общий модуль PDFW и BlinkShield."""
 from __future__ import annotations

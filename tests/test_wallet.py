@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Проверка кошелька офлайн: клон наверх списка, токен без цены — UNKNOWN, неверный адрес отклоняется до сети."""
 import pytest
 

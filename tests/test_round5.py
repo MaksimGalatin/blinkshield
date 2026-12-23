@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Пятый круг: разрешения кошелька, возраст домена, имена программ."""
 from datetime import datetime, timedelta, timezone
 

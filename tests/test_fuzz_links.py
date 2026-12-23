@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Разбор ссылок не падает на странном вводе: только понятный отказ (UnsafeLinkError / ValueError), никаких других исключений."""
 import random
 import string

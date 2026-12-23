@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Защита от SSRF и безопасное извлечение целевого URL из ссылок Solana Blink / Action."""
 from __future__ import annotations
 

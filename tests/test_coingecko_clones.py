@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Тесты детектора токенов-клонов (омоглифы) и оценки отклонения курса против CoinGecko."""
 from __future__ import annotations
 

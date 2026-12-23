@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Обнаружение скрытых промпт-инъекций, невидимого текста и социальной инженерии в полях Solana Blinks и Memo."""
 from __future__ import annotations
 

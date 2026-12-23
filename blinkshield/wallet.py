@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Проверка кошелька только для чтения: какие токены лежат в кошельке, есть ли у них цена на CoinGecko и не клон ли
 это известного токена. Ни подписи, ни ключа не нужно — только публичный адрес."""
 from __future__ import annotations

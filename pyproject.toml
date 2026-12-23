@@ -7,7 +7,7 @@ name = "blinkshield"
 version = "0.1.0"
 description = "Pre-sign firewall for Solana Blinks and Actions with CoinGecko truth checks, transaction simulation, prompt-injection sanitization, and post-quantum Ed25519 + ML-DSA-87 receipts."
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 authors = [{ name = "Maksim Galatin", email = "codeofdigitaleternity@gmail.com" }]
 requires-python = ">=3.11"
 dependencies = [

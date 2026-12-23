@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Карточка безопасности CoinGecko onchain по токенам транзакции — офлайн, подставной ответ."""
 import blinkshield.link_guard as LG
 from blinkshield.inspector import _coingecko_token_card

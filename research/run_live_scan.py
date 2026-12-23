@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Воспроизводимый скан реальных публичных Solana Blinks / Actions через BlinkShield."""
 from __future__ import annotations
 

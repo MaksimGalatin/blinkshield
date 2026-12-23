@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Сквозные (E2E) тесты BlinkShield: все сценарии, инъекции, сырые tx, HTTP-роутер и PQ-подписи."""
 from __future__ import annotations
 

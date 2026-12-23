@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Защита сети: лимит ответа соблюдается на деле, IPv4 внутри IPv6 не обходит запрет, чужой Host не включает демо."""
 import ipaddress
 import socket

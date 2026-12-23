@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Интерфейс командной строки BlinkShield: инспекция ссылок, tx, бенчмарк, проверка квитанций и сервер."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Дополнительные проверки BlinkShield: подпись сообщения (signMessage), известные адреса мошенников,
 сравнение курса Blink с Jupiter и лимит частоты запросов к API."""
 from __future__ import annotations

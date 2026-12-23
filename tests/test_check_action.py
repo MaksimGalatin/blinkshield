@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """BlinkShield как Blink: GET отдаёт карточку с полем ссылки, POST — external-link на проверку, без транзакции."""
 import json
 from urllib.parse import quote

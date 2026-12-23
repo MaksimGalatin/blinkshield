@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Декодирование Solana-транзакций (Legacy и Versioned v0) и живая симуляция RPC без подписи."""
 from __future__ import annotations
 

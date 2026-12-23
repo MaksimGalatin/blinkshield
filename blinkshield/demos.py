@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Построитель реальных Solana-транзакций (solders) для живых Actions-сценариев и тестовой базы атак."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Тесты гибридной постквантовой квитанции Ed25519 + ML-DSA-87 (FIPS 204)."""
 from __future__ import annotations
 

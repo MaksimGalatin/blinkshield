@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Тесты декодера транзакций Solana (Legacy + Versioned v0) на реальных байтах solders."""
 from __future__ import annotations
 

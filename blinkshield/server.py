@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Единый HTTP-обработчик BlinkShield для локального сервера и Vercel Python Serverless."""
 from __future__ import annotations
 

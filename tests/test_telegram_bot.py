@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Telegram-бот без сети: подставной API и подставная проверка."""
 from blinkshield.telegram_bot import answer_for, run
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Квитанция несёт ровно подписанные байты: по ним браузер читателя проверяет обе подписи без нашего сервера."""
 import base64
 import hashlib

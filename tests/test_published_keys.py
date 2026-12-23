@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """В репозитории только публичные ключи прод-подписи (сид — в переменной Vercel)."""
 import json
 from pathlib import Path

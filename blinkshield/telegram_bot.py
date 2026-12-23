@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Telegram-бот BlinkShield: перешлите ссылку на Blink — получите вердикт до подписи.
 Запуск: TELEGRAM_BOT_TOKEN=<токен от @BotFather> python -m blinkshield.telegram_bot
 Токен читается только из окружения и никуда не пишется. Бот только читает ссылки и отвечает текстом."""

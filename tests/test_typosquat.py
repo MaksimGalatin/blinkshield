@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Похожие на известные домены ловятся, сами известные и обычные — нет (ложных срабатываний быть не должно)."""
 from blinkshield.typosquat import lookalike
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Постквантовое шифрование: X25519 + ML-KEM-1024 (FIPS 203) → AES-256-GCM. Подмена любого байта — отказ."""
 import base64
 import json

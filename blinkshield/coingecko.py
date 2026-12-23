@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Клиент CoinGecko API и GeckoTerminal Onchain для проверки цен, ликвидности, листинга и клонов токенов Solana."""
 from __future__ import annotations
 

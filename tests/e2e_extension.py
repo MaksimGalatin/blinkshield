@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Сквозная проверка расширения в настоящем Chromium (Playwright, без окна): значок появляется только у ссылок Blink,
 и на нём живой вердикт API — SAFE для safe-tip, DANGER для drainer-airdrop. Запуск: python tests/e2e_extension.py
 (нужен Playwright с Chromium и сеть; в обычный pytest не входит)."""

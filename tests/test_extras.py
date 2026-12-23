@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """signMessage, чёрный список, курс против Jupiter, пакетная проверка и лимит частоты."""
 import base64
 import json

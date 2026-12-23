@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Ядро инспектора BlinkShield: проверка Action-полей, декодирование Solana tx, CoinGecko-истина и PQ-квитанция."""
 from __future__ import annotations
 

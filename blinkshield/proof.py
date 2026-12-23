@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Гибридная постквантовая квитанция проверки Blink: SHA-256 + Ed25519 + ML-DSA-87 (FIPS 204).
 
 Схема и принцип проверки заимствованы из подхода E:\\CODE\\poisoned-data-firewall\\pdfw\\proof.py

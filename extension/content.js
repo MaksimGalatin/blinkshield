@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Находит на странице ссылки Solana Blink / Action (dial.to/?action=…, solana-action:…, …/actions.json, …/api/actions/…)
 // и ставит рядом значок «Check with BlinkShield»: он открывает проверку этой ссылки в новой вкладке.
 // Читает только адреса ссылок; адрес видимой ссылки Blink отправляет на проверку в BlinkShield (не больше 5 на страницу); к кошельку не обращается.

@@ -9,7 +9,7 @@
 **Live App:** [https://blinkshield.vercel.app](https://blinkshield.vercel.app)  
 **Data by CoinGecko:** Data provided by [CoinGecko](https://www.coingecko.com) and on-chain pool data provided by [GeckoTerminal](https://www.geckoterminal.com).  
 Built during the hackathon (started 14 Dec 2026) by **Maksim Galatin** (`CODE Eternal LLC`, `contact@codeofdigitaleternity.com`) for the **CoinGecko × Superteam Long Tail** hackathon — **Consumer Apps** track.  
-MIT License.
+Source available under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for personal use, research and testing; commercial use needs a paid licence (contact@codeofdigitaleternity.com). Versions published before 23 December 2026 keep the MIT License.
 
 ---
 
@@ -162,7 +162,7 @@ A check report is evidence; sometimes it must go to one helper only (a support d
 - Unlisted custom on-chain programs outside System / SPL Token / Token-2022 / Memo / Jupiter are flagged as `CAUTION` (`Unverified External Program`) and inspected via simulation rather than arbitrary closed-source IDL guesses.
 - Versioned transactions using external Address Lookup Tables (ALT) resolve static keys locally while full ALT balance effects rely on `simulateTransaction` from Solana RPC.
 
-> ⭐ **If `blinkshield` helps your engineering or agent workflow, please [star this repository on GitHub](https://github.com/MaksimGalatin/blinkshield)** — stars help developers and researchers find open-source CODE Eternal tools.
+> ⭐ **If `blinkshield` helps your engineering or agent workflow, please [star this repository on GitHub](https://github.com/MaksimGalatin/blinkshield)** — stars help developers and researchers find CODE Eternal tools.
 
 ## Author & Official Ecosystem Links
 
