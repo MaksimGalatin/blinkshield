@@ -945,7 +945,7 @@
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
       $("qrName").textContent = f.name; $("qrName").removeAttribute("data-i18n"); $("qrOut").textContent = T("qrRead");
       try {
-        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "jsqr-1.4.0.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         const img = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
         const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
         const code = jsQR(d.data, d.width, d.height);
@@ -965,7 +965,7 @@
       const v = $("camVideo");
       if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; v.style.display = "none"; $("camBtn").textContent = T("camBtn"); return; }
       try {
-        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+        if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "jsqr-1.4.0.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
         v.srcObject = camStream; v.style.display = "block"; await v.play(); $("camBtn").textContent = T("camStop");
         const c = document.createElement("canvas"), x = c.getContext("2d", {willReadFrequently: true});
