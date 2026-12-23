@@ -72,3 +72,32 @@ def test_canonical_payload_survives_js_float_zero_coercion(tmp_path: Path, monke
     assert res_tampered["ed25519_ok"] is True
     assert res_tampered["pq_ok"] is False
     assert res_tampered["valid"] is False
+
+
+def test_a_strangers_key_and_a_dropped_pq_part_are_refused(tmp_path: Path, monkeypatch) -> None:
+    from blinkshield.proof import fingerprint
+    monkeypatch.setenv("BLINKSHIELD_SIGNING_SEED_HEX", "11" * 32)
+    forged = {"verdict": "ALLOW", "traffic_light": "GREEN"}
+    forged["receipt"] = sign_report(forged)
+    assert verify_report(forged)["signer"] == "this computer"
+
+    monkeypatch.setenv("BLINKSHIELD_SIGNING_SEED_HEX", "22" * 32)     # тот же отчёт проверяет другой человек
+    res = verify_report(forged)
+    assert res["integrity_ok"] and res["pq_ok"] and not res["signer_trusted"] and not res["valid"]
+    assert verify_report(forged, [fingerprint(forged["receipt"])])["valid"]
+
+    own = {"verdict": "ALLOW"}
+    own["receipt"] = {k: v for k, v in sign_report(own).items() if not k.startswith("pq_")}
+    res = verify_report(own)
+    assert res["ed25519_ok"] and not res["pq_ok"] and not res["valid"]
+
+
+def test_checking_does_not_create_a_key(tmp_path: Path, monkeypatch) -> None:
+    import blinkshield.proof as P
+    monkeypatch.setenv("BLINKSHIELD_SIGNING_SEED_HEX", "33" * 32)
+    rep = {"verdict": "ALLOW"}
+    rep["receipt"] = sign_report(rep)
+    monkeypatch.delenv("BLINKSHIELD_SIGNING_SEED_HEX")
+    monkeypatch.setenv("BLINKSHIELD_KEY_DIR", str(tmp_path / "k"))
+    monkeypatch.setattr(P, "_IN_MEMORY_SEED", None)
+    assert not verify_report(rep)["valid"] and not (tmp_path / "k").exists()

@@ -24,6 +24,9 @@ except Exception:
     _mldsa = None
 
 _IN_MEMORY_SEED: bytes | None = None
+# Отпечаток опубликованных ключей (keys/PUBLIC_KEYS.json): sha256(открытый Ed25519 ‖ открытый ML-DSA-87).
+# Он лежит в коде, а не берётся из квитанции: ключ внутри квитанции может вписать туда кто угодно.
+PUBLISHED_SIGNERS = {"054b40821267f2bbbc280b8d96c3af700ff8aa4b0abbcbb6497e990fa472fd9e": "BlinkShield published key"}
 
 
 def _get_seed() -> bytes:
@@ -45,11 +48,12 @@ def _get_seed() -> bytes:
             if len(raw) >= 32:
                 return raw[:32]
         seed = secrets.token_bytes(32)
-        key_file.write_bytes(seed)
-        try:
-            os.chmod(key_file, 0o600)
-        except OSError:
-            pass
+        try:   # права 0600 — в момент создания, а не следом: иначе файл мгновение читают все
+            fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:   # второй процесс успел раньше — берём его ключ
+            return key_file.read_bytes()[:32]
+        with os.fdopen(fd, "wb") as f:
+            f.write(seed)
         return seed
     except OSError:
         # В read-only serverless контейнере (например Vercel /var/task) держим seed в памяти инстанса
@@ -124,8 +128,48 @@ def sign_report(body: dict[str, Any]) -> dict[str, str]:
     return receipt
 
 
-def verify_report(body: dict[str, Any]) -> dict[str, Any]:
-    """Проверяет целостность SHA-256 и обе подписи (Ed25519 и ML-DSA-87). Возвращает детальный результат."""
+def fingerprint(receipt: dict[str, Any]) -> str:
+    """Отпечаток обеих открытых частей; без постквантовой части он не совпадёт ни с одним доверенным."""
+    try:
+        return hashlib.sha256(bytes.fromhex(receipt["ed25519_public"]) + base64.b64decode(receipt.get("pq_public_b64") or "")).hexdigest()
+    except (KeyError, TypeError, ValueError):
+        return ""
+
+
+def _own_fingerprint() -> str:
+    """Отпечаток ключа этого компьютера. Проверка чужой квитанции сама ключ не заводит."""
+    key_file = Path(os.environ.get("BLINKSHIELD_KEY_DIR", str(Path.home() / ".blinkshield"))) / "signing_seed"
+    if not (os.environ.get("BLINKSHIELD_SIGNING_SEED_HEX") or "").strip() and _IN_MEMORY_SEED is None and not key_file.exists():
+        return ""
+    ed_priv, pq_priv, _alg = _derive_keys()
+    return hashlib.sha256(_pub_bytes(ed_priv.public_key()) + (_pub_bytes(pq_priv.public_key()) if pq_priv is not None else b"")).hexdigest()
+
+
+def verify_report(body: dict[str, Any], trusted: tuple[str, ...] | list[str] = ()) -> dict[str, Any]:
+    """Три ответа, а не один: цел ли отчёт, обе ли подписи на месте, чей это ключ. valid — когда верно всё.
+
+    Раньше подписи проверялись ключами из самой квитанции: подписать подделку своим ключом мог любой, а убрав
+    постквантовую часть, получить «верно» по одной классической подписи."""
+    res = _verify_signatures(body)
+    receipt = body.get("receipt") if isinstance(body.get("receipt"), dict) else {}
+    fp = fingerprint(receipt)
+    signer = "unknown"
+    if fp in PUBLISHED_SIGNERS:
+        signer = PUBLISHED_SIGNERS[fp]
+    elif fp and fp in {str(t).strip().lower() for t in trusted}:
+        signer = "key you named as trusted"
+    elif fp and fp == _own_fingerprint():
+        signer = "this computer"
+    res = {**res, "integrity_ok": bool(res["valid"]), "signer": signer, "signer_trusted": signer != "unknown", "fingerprint": fp}
+    if res["valid"] and not res["pq_ok"]:
+        res.update(valid=False, reason="Only the classical Ed25519 signature is present; both signatures are required.")
+    elif res["valid"] and signer == "unknown":
+        res.update(valid=False, reason="Both signatures are correct, but the key is not BlinkShield's and not one you trust: anyone could have signed this.")
+    return res
+
+
+def _verify_signatures(body: dict[str, Any]) -> dict[str, Any]:
+    """SHA-256 и подписи ключами из квитанции. Про владельца ключа здесь ничего не известно."""
     receipt = body.get("receipt")
     if not isinstance(receipt, dict):
         return {"valid": False, "sha256_ok": False, "ed25519_ok": False, "pq_ok": False, "reason": "Missing receipt object."}

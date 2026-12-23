@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ver = sub.add_parser("verify", help="Verify a signed JSON BlinkShield report")
     p_ver.add_argument("path", help="Path to JSON report file")
+    p_ver.add_argument("--trusted", action="append", default=[], metavar="FINGERPRINT", help="Fingerprint of a signer key you trust")
     p_ver.add_argument("--test-pq-tamper", action="store_true", help="Also verify rejection when 1 PQ byte is corrupted")
 
     p_srv = sub.add_parser("serve", help="Run local BlinkShield web inspector and Solana Actions endpoints")
@@ -80,11 +81,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "verify":
         data = decode_json_strict(Path(args.path).read_text(encoding="utf-8"))
-        res = verify_report(data)
+        res = verify_report(data, args.trusted)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         if args.test_pq_tamper:
             tampered = corrupt_pq_signature(data)
-            res2 = verify_report(tampered)
+            res2 = verify_report(tampered, args.trusted)
             print("PQ tamper check:", json.dumps(res2, indent=2, ensure_ascii=False))
             return 0 if (res["valid"] and not res2["valid"] and res2["ed25519_ok"] and not res2["pq_ok"]) else 1
         return 0 if res["valid"] else 1

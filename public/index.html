@@ -780,7 +780,8 @@
       $("pqVerifyOutput").innerHTML = `
         <strong style="color:${res.valid ? "#6ee7b7" : "#fca5a5"};">${res.valid ? "VALID" : "REJECTED"}:</strong>
         ${esc(res.reason)}<br/>
-        <code>sha256_ok=${res.sha256_ok}, ed25519_ok=${res.ed25519_ok}, pq_ok=${res.pq_ok}</code>
+        <code>sha256_ok=${res.sha256_ok}, ed25519_ok=${res.ed25519_ok}, pq_ok=${res.pq_ok}</code><br/>
+        Signed by: ${esc(res.signer || "unknown")}
       `;
     });
 

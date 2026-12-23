@@ -75,7 +75,7 @@ CoinGecko is the market oracle at the core of every Blink valuation and counterf
 
 Every inspection report's canonical JSON payload (`sha256`) is signed with a **hybrid Ed25519 + ML-DSA-87 (NIST FIPS 204)** scheme derived from a local or environment 32-byte seed (`cryptography >= 50.0.0` + OpenSSL 3.5+/4.0).
 
-- `verify_report()` checks the SHA-256 digest **and requires both Ed25519 and ML-DSA-87 signatures to verify**.
+- `verify_report()` checks the SHA-256 digest **and requires both Ed25519 and ML-DSA-87 signatures to verify**. It also checks **whose key signed the report**: BlinkShield's published key, this computer's own key, or a fingerprint you pass with `--trusted`. A report signed by an unknown key is reported as not valid, even when its signatures are correct.
 - If ML-DSA support is missing in a verifier runtime when a receipt claims `pq_alg: "ML-DSA-87"`, verification fails closed (`valid: false`).
 - **Post-quantum tamper check:** Both `pytest` (`tests/test_proof.py`) and the live web button **`Tamper 1 PQ Byte (Demo)`** (`POST /api/tamper-pq`) flip 1 byte **only** inside `pq_signature_b64` — proving that `ed25519_ok` stays `true` while `pq_ok` and overall `valid` immediately turn `false`.
 - *(Attribution: The hybrid Ed25519 + ML-DSA-87 recipe is adapted from the sibling proof approach in Maksim Galatin's `poisoned-data-firewall` with independent `blinkshield-*` domain separation and serverless seed handling; all Blink/Action inspection, transaction decoding, simulation, and Consumer UI are built fresh for BlinkShield.)*
