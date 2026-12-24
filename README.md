@@ -1,6 +1,6 @@
 # BlinkShield — Pre-Sign Firewall for Solana Blinks & Actions
 
-> **Commercial use is paid.** This project is free only for personal, non-commercial use. Any business use needs a paid written licence from CODE Eternal LLC, for example building it into a wallet, an exchange, an extension or an app that earns money. Write to contact@codeofdigitaleternity.com with your company name and what you want to use it for. [Licence text](LICENSE)
+> **Commercial use is paid.** This project is free only for personal, non-commercial use. Any business use needs a paid written licence from CODE Eternal LLC, for example building it into a wallet, an exchange, an extension or an app that earns money. **Price: US$100 per month for one company.** Write to contact@codeofdigitaleternity.com with your company name and what you want to use it for. [Licence text](LICENSE)
 
 [![tests](https://github.com/MaksimGalatin/blinkshield/actions/workflows/tests.yml/badge.svg)](https://github.com/MaksimGalatin/blinkshield/actions/workflows/tests.yml)
 
